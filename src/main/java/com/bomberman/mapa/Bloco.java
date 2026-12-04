@@ -1,5 +1,7 @@
 package com.bomberman.mapa;
 
-public abstract class Bloco {
+public abstract class Bloco extends ObjetoJogo {
+
     
+
 }

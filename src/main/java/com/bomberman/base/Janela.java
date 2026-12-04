@@ -1,12 +1,19 @@
 package com.bomberman.base;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 
-// Este código faz parte da infraestrutura do jogo.
-// Por enquanto, concentre-se apenas na classe me.antoniodias.breakout.MeuJogo.
-// Ass: Antonio
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+
 public class Janela {
 
     private final JFrame frame;
