@@ -1,5 +1,5 @@
 public class teste {
     public static void main(String[] args) {
-        System.out.println("Maioneses de atum");
+        System.out.println("Maioneses de cebola");
     }
 }
