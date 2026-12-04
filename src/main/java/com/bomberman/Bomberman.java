@@ -17,6 +17,6 @@ public class Bomberman extends Jogo {
     public void desenhar(Graphics2D g) {
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, getLargura(), getAltura());
-        g.drawImage(mapa.getBackground(), 0, 0, 800, 600, null);
+        mapa.desenhar(g);
     }
 }
