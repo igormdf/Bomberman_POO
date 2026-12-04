@@ -1,1 +1,2 @@
-olá gostoso
+public class teste {
+}
