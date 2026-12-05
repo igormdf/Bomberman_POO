@@ -31,7 +31,7 @@ public class Mapa {
 
     public void mapaDesenho() {
         try {
-            background = ImageIO.read(getClass().getResource("/imagens/background.png"));
+            background = ImageIO.read(getClass().getResource("/imagens/background15x15.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -99,6 +99,8 @@ public class Mapa {
                     destruirBloco(l, c);         
                     break;
                 }
+
+                
             }
         }
         return atingidas;

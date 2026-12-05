@@ -1,50 +1,103 @@
 package com.bomberman;
 
-import com.bomberman.base.Jogo;
-import com.bomberman.entidades.Jogador;
-import com.bomberman.mapa.Mapa;
-
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+
+import com.bomberman.base.Jogo;
+import com.bomberman.entidades.Bomba;
+import com.bomberman.entidades.Jogador;
+import com.bomberman.mapa.Bloco;
+import com.bomberman.mapa.Mapa;
 
 public class Bomberman extends Jogo {
 
         private Map<Integer, Boolean> teclasPressionadas;
+        List<Bomba> bomba = new ArrayList<>();
 
+        // quanto o jogador pode estar desalinhado de um corredor e ainda
+        // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
+        private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
 
-    private boolean limiteEsquerdaBaixo, limiteDireitaCima;
+    Mapa mapa = new Mapa();
+    Jogador jogador = new Jogador(40, 40, 5, 5, 40, 40);
+
     @Override
     public void inicializar(int altura, int largura) {
-        super.inicializar(altura,largura);
+        super.inicializar(altura, largura);
         teclasPressionadas = new HashMap<>();
 
         teclasPressionadas.put(KeyEvent.VK_W, false);
         teclasPressionadas.put(KeyEvent.VK_S, false);
         teclasPressionadas.put(KeyEvent.VK_A, false);
         teclasPressionadas.put(KeyEvent.VK_D, false);
+        teclasPressionadas.put(KeyEvent.VK_SPACE, false);
     }
-
-    Mapa mapa = new Mapa();
-    Jogador jogador = new Jogador(50,50, 5, 5 , 30, 40);
 
     @Override
     public void atualizar() {
-        tratarBordas();
+        movimentarJogador();
+        jogador.atualizar();
+        if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
+            tentarColocarBomba();
+        }
 
-        if (teclasPressionadas.get(KeyEvent.VK_A) & !limiteEsquerdaBaixo) {
-            jogador.setX(jogador.getX() - jogador.getVelX());
-        } else if (teclasPressionadas.get(KeyEvent.VK_D) & !limiteDireitaCima) {
-            jogador.setX(jogador.getX() + jogador.getVelX());
-        } else if (teclasPressionadas.get(KeyEvent.VK_S) & !limiteEsquerdaBaixo) {
-            jogador.setY(jogador.getY() + jogador.getVelY());
-        } else if (teclasPressionadas.get(KeyEvent.VK_W) & !limiteDireitaCima) {
-            jogador.setY(jogador.getY() - jogador.getVelY());
+        atualizarBombas();
+    }
+
+    private void tentarColocarBomba() {
+        if (jogador.getBombasAtivadas() >= jogador.getMaxbombas()) {
+            return; 
+        }
+        if (existeBombaEm(jogador.getLinha(), jogador.getColuna())) {
+            return;
+        }
+        bomba.add(jogador.colocarBomba());
+    }
+
+    private boolean existeBombaEm(int linha, int coluna) {
+        for (Bomba b : bomba) {
+            if (b.getLinha() == linha && b.getColuna() == coluna) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void atualizarBombas() {
+        Iterator<Bomba> it = bomba.iterator();
+        while (it.hasNext()) {
+            Bomba b = it.next();
+
+            b.atualizar();
+
+            if (b.explodiu() && !b.isExplosaoTratada()) {
+                b.setExplosaoTratada(true);
+                List<Point> fogo = mapa.explodir(b.getLinha(), b.getColuna(), b.getAlcance());
+                b.setCelulasFogo(fogo);
+                detonarBombasAtingidas(fogo);
+            }
+
+          
+
+            if (b.terminou()) {
+                it.remove();
+                jogador.bombaTerminou();
+            }
+        }
+    }
+
+    private void detonarBombasAtingidas(List<Point> fogo) {
+        for (Bomba outra : bomba) {
+            if (fogo.contains(new Point(outra.getColuna(), outra.getLinha()))) {
+                outra.detonar();
+            }
         }
     }
 
@@ -53,9 +106,14 @@ public class Bomberman extends Jogo {
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, getLargura(), getAltura());
         mapa.desenhar(g);
+
+        for (Bomba bomba : bomba) {
+            bomba.desenhar(g);
+        }
         jogador.desenhar(g);
     }
 
+    @Override
     public void teclaPressionada(KeyEvent e) {
         teclasPressionadas.put(e.getKeyCode(), true);
     }
@@ -65,12 +123,71 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(e.getKeyCode(), false);
     }
 
-    public void tratarBordas() {
-        if (jogador.getX() <= 0 | jogador.getY() >= getAltura() - (jogador.getAltura())) {
-            limiteEsquerdaBaixo = true;
-        } else limiteEsquerdaBaixo = false;
-        if (jogador.getX() >= (getLargura() - jogador.getLargura()) | jogador.getY() <= 0) {
-            limiteDireitaCima = true;
-        } else limiteDireitaCima = false;
+    private void movimentarJogador() {
+        boolean esquerda = teclasPressionadas.get(KeyEvent.VK_A);
+        boolean direita  = teclasPressionadas.get(KeyEvent.VK_D);
+        boolean cima     = teclasPressionadas.get(KeyEvent.VK_W);
+        boolean baixo    = teclasPressionadas.get(KeyEvent.VK_S);
+
+        // -1, 0 ou 1 em cada eixo (teclas opostas se anulam)
+        int dirX = (direita ? 1 : 0) - (esquerda ? 1 : 0);
+        int dirY = (baixo ? 1 : 0) - (cima ? 1 : 0);
+
+        // anda em um eixo por vez, como no Bomberman: horizontal tem prioridade
+        if (dirX != 0) {
+            moverHorizontal(dirX);
+            if (dirX < 0) jogador.andarEsquerda(); else jogador.andarDireita();
+        } else if (dirY != 0) {
+            moverVertical(dirY);
+            if (dirY < 0) jogador.andarCima(); else jogador.andarBaixo();
+        } else {
+            jogador.parar();
+        }
+    }
+
+    private void moverHorizontal(int dir) {
+        double x = jogador.getX();
+        double y = jogador.getY();
+        double novoX = x + dir * jogador.getVelX();
+
+        if (!jogador.colidir(novoX, y, mapa)) {
+            jogador.setX(novoX);
+            return;
+        }
+        // bateu numa pedra: se estiver quase alinhado com um corredor,
+        // desliza na vertical em direção a ele para conseguir entrar
+        double yAlinhado = alinharComGrade(y);
+        if (yAlinhado != y && Math.abs(yAlinhado - y) <= TOLERANCIA_QUINA
+                && !jogador.colidir(novoX, yAlinhado, mapa)) {
+            double passo = Math.signum(yAlinhado - y) * Math.min(Math.abs(yAlinhado - y), jogador.getVelY());
+            if (!jogador.colidir(x, y + passo, mapa)) {
+                jogador.setY(y + passo);
+            }
+        }
+    }
+
+    private void moverVertical(int dir) {
+        double x = jogador.getX();
+        double y = jogador.getY();
+        double novoY = y + dir * jogador.getVelY();
+
+        if (!jogador.colidir(x, novoY, mapa)) {
+            jogador.setY(novoY);
+            return;
+        }
+        // bateu numa pedra: se estiver quase alinhado com um corredor,
+        // desliza na horizontal em direção a ele para conseguir entrar
+        double xAlinhado = alinharComGrade(x);
+        if (xAlinhado != x && Math.abs(xAlinhado - x) <= TOLERANCIA_QUINA
+                && !jogador.colidir(xAlinhado, novoY, mapa)) {
+            double passo = Math.signum(xAlinhado - x) * Math.min(Math.abs(xAlinhado - x), jogador.getVelX());
+            if (!jogador.colidir(x + passo, y, mapa)) {
+                jogador.setX(x + passo);
+            }
+        }
+    }
+
+    private static double alinharComGrade(double posicao) {
+        return Math.round(posicao / Bloco.TAMANHO) * (double) Bloco.TAMANHO;
     }
 }
