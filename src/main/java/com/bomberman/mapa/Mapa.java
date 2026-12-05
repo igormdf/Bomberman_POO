@@ -54,7 +54,7 @@ public class Mapa {
     private boolean areaInicial(int linha, int coluna) {
         int dl = Math.min(linha - 1, LINHAS - 2 - linha);
         int dc = Math.min(coluna - 1, COLUNAS - 2 - coluna);
-        return dl + dc <= 1; // canto + 2 células vizinhas, nos 4 cantos
+        return dl + dc <= 1; 
     }
 
     public void desenhar(Graphics2D g) {
