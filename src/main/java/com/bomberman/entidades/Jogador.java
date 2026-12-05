@@ -38,43 +38,12 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         
     }
 
-        public int colide(ObjetoJogo obj) {
-        boolean colide = this.getY() + getAltura() > obj.getY() &&
-                this.getY() < obj.getY() + obj.getAltura() &&
-                this.getX() < obj.getX() + obj.getLargura() &&
-                this.getX() + getLargura() > obj.getX();
+    public boolean colide(ObjetoJogo obj) {
 
-        if (colide) {
-            var overlapLeft = this.getX() + getLargura() - obj.getX();
-            var overlapRight = obj.getX() + obj.getLargura() - this.getX();
-            var overlapTop = this.getY() + getAltura() - obj.getY();
-            var overlapBottom = obj.getY() + obj.getAltura() - this.getY();
-
-            var minOverlap = Math.min(
-                    Math.min(
-                            overlapBottom,
-                            overlapLeft),
-                    Math.min(
-                            overlapRight,
-                            overlapTop
-                    ));
-
-            if (minOverlap == overlapTop && this.getVelY() > 0) {
-                // colide por cima
-                return CIMA;
-            } else if (minOverlap == overlapBottom && this.getVelY() < 0) {
-                // colide por baixo
-                return BAIXO;
-            } else if (minOverlap == overlapLeft && this.getVelX() > 0) {
-                // colide pela esquerda
-                return ESQUERDA;
-            } else if (minOverlap == overlapRight && this.getVelX() < 0) {
-                // colide pela direita
-                return DIREITA;
-            }
-        }
-
-        return NAO_COLIDE;
+        return getY() + getAltura() > obj.getY() &&
+                getY() < obj.getY() + obj.getAltura() &&
+                getX() < obj.getX() + obj.getLargura() &&
+                getX() + getLargura() > obj.getX();
     }
 
     public int getVida() {
