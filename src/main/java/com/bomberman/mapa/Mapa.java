@@ -1,8 +1,11 @@
 package com.bomberman.mapa;
 
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import javax.imageio.ImageIO;
@@ -34,11 +37,12 @@ public class Mapa {
         }
     }
 
+
     private void gerarBlocos() {
         for (int linha = 0; linha < LINHAS; linha++) {
             for (int coluna = 0; coluna < COLUNAS; coluna++) {
                 boolean borda = linha == 0 || coluna == 0 || linha == LINHAS - 1 || coluna == COLUNAS - 1;
-                boolean pilar = linha % 2 == 0 && coluna % 2 == 0 && coluna < COLUNAS - 2;
+                boolean pilar = linha % 2 == 0 && coluna % 2 == 0;
 
                 if (borda || pilar) {
                     blocos[linha][coluna] = new BlocoFixo(linha, coluna);
@@ -49,9 +53,11 @@ public class Mapa {
         }
     }
 
-  
+
     private boolean areaInicial(int linha, int coluna) {
-        return linha + coluna <= 3;
+        int dl = Math.min(linha - 1, LINHAS - 2 - linha);
+        int dc = Math.min(coluna - 1, COLUNAS - 2 - coluna);
+        return dl + dc <= 1; 
     }
 
     public void desenhar(Graphics2D g) {
@@ -72,6 +78,30 @@ public class Mapa {
         }
         blocos[linha][coluna] = null;
         return ((BlocoDestrutivel) bloco).destruir();
+    }
+
+    public List<Point> explodir(int linha, int coluna, int alcance) {
+        List<Point> atingidas = new ArrayList<>();
+        atingidas.add(new Point(coluna, linha));
+
+        int[][] direcoes = { {-1, 0}, {1, 0}, {0, -1}, {0, 1} };
+        for (int[] d : direcoes) {
+            for (int passo = 1; passo <= alcance; passo++) {
+                int l = linha + d[0] * passo;
+                int c = coluna + d[1] * passo;
+                Bloco bloco = getBloco(l, c);
+
+                if (bloco != null && !bloco.isDestrutivel()) {
+                    break;                     
+                }
+                atingidas.add(new Point(c, l));
+                if (bloco != null) {
+                    destruirBloco(l, c);         
+                    break;
+                }
+            }
+        }
+        return atingidas;
     }
 
     public Bloco getBloco(int linha, int coluna) {

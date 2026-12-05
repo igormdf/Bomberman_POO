@@ -2,7 +2,6 @@ package com.bomberman;
 
 import com.bomberman.base.Jogo;
 import com.bomberman.entidades.Jogador;
-import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
 
 import java.awt.Color;
@@ -18,7 +17,8 @@ public class Bomberman extends Jogo {
 
         private Map<Integer, Boolean> teclasPressionadas;
 
-    private boolean limiteBaixo, limiteCima, limiteEsquerda, limiteDireita;
+
+    private boolean limiteEsquerdaBaixo, limiteDireitaCima;
     @Override
     public void inicializar(int altura, int largura) {
         super.inicializar(altura,largura);
@@ -31,13 +31,21 @@ public class Bomberman extends Jogo {
     }
 
     Mapa mapa = new Mapa();
-    Jogador jogador = new Jogador(45,45, 5, 5 , 25, 25);
+    Jogador jogador = new Jogador(50,50, 5, 5 , 30, 40);
 
     @Override
     public void atualizar() {
         tratarBordas();
-        movimentarJogador();
 
+        if (teclasPressionadas.get(KeyEvent.VK_A) & !limiteEsquerdaBaixo) {
+            jogador.setX(jogador.getX() - jogador.getVelX());
+        } else if (teclasPressionadas.get(KeyEvent.VK_D) & !limiteDireitaCima) {
+            jogador.setX(jogador.getX() + jogador.getVelX());
+        } else if (teclasPressionadas.get(KeyEvent.VK_S) & !limiteEsquerdaBaixo) {
+            jogador.setY(jogador.getY() + jogador.getVelY());
+        } else if (teclasPressionadas.get(KeyEvent.VK_W) & !limiteDireitaCima) {
+            jogador.setY(jogador.getY() - jogador.getVelY());
+        }
     }
 
     @Override
@@ -58,51 +66,11 @@ public class Bomberman extends Jogo {
     }
 
     public void tratarBordas() {
-        if (jogador.getX() <= 0) {
-            limiteEsquerda = true;
-        } else limiteEsquerda = false;
-        if (jogador.getX() > getLargura() - jogador.getLargura()) {
-            limiteDireita = true;
-        } else limiteDireita = false;
-        if (jogador.getY() <= 0) {
-            limiteCima = true;
-        } else limiteCima = false;
-        if (jogador.getY() >= getAltura() - jogador.getAltura() - 4 ) {
-            limiteBaixo = true;
-        } else limiteBaixo = false;
+        if (jogador.getX() <= 0 | jogador.getY() >= getAltura() - (jogador.getAltura())) {
+            limiteEsquerdaBaixo = true;
+        } else limiteEsquerdaBaixo = false;
+        if (jogador.getX() >= (getLargura() - jogador.getLargura()) | jogador.getY() <= 0) {
+            limiteDireitaCima = true;
+        } else limiteDireitaCima = false;
     }
-
-    public void movimentarJogador() {
-        double x = jogador.getX();
-        double y = jogador.getY();
-        double vx = jogador.getVelX();
-        double vy = jogador.getVelY();
-
-        // eixo X
-        if (teclasPressionadas.get(KeyEvent.VK_A) && !limiteEsquerda
-                && !teclasPressionadas.get(KeyEvent.VK_D)
-                && !jogador.colidir(x - vx, y, mapa)) {
-            jogador.setX(x - vx);
-            jogador.setDirecao(Jogador.ESQUERDA);
-        } else if (teclasPressionadas.get(KeyEvent.VK_D) && !limiteDireita
-                && !teclasPressionadas.get(KeyEvent.VK_A)
-                && !jogador.colidir(x + vx, y, mapa)) {
-            jogador.setX(x + vx);
-            jogador.setDirecao(Jogador.DIREITA);
-        }
-
-        // eixo Y (com o X já atualizado)
-        x = jogador.getX();
-        if (teclasPressionadas.get(KeyEvent.VK_W) && !limiteCima
-                && !teclasPressionadas.get(KeyEvent.VK_S)
-                && !jogador.colidir(x, y - vy, mapa)) {
-            jogador.setY(y - vy);
-            jogador.setDirecao(Jogador.CIMA);
-        } else if (teclasPressionadas.get(KeyEvent.VK_S) && !limiteBaixo
-                && !teclasPressionadas.get(KeyEvent.VK_W)
-                && !jogador.colidir(x, y + vy, mapa)) {
-            jogador.setY(y + vy);
-            jogador.setDirecao(Jogador.BAIXO);
-        }
-    }
-    }
+}
