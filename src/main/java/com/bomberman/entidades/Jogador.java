@@ -6,6 +6,8 @@ import java.awt.Graphics2D;
 import com.bomberman.base.Atualizavel;
 import com.bomberman.base.Hitbox;
 import com.bomberman.base.ObjetoJogo;
+import com.bomberman.mapa.Bloco;
+import com.bomberman.mapa.Mapa;
 
 public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
@@ -15,7 +17,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     public static final int ESQUERDA = 3;
     public static final int DIREITA = 4;
 
-
+    private int direcao;
     private int vida;
     private int maxbombas;
     private int bombasAtivadas;
@@ -38,39 +40,21 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         
     }
 
-    public int colide(ObjetoJogo obj) {
-        boolean colide = this.getY() + getAltura() > obj.getY() &&
-                this.getY() < obj.getY() + obj.getAltura() &&
-                this.getX() < obj.getX() + obj.getLargura() &&
-                this.getX() + getLargura() > obj.getX();
-
-        if (colide) {
-            var overlapLeft = this.getX() + getLargura() - obj.getX();
-            var overlapRight = obj.getX() + obj.getLargura() - this.getX();
-            var overlapTop = this.getY() + getAltura() - obj.getY();
-            var overlapBottom = obj.getY() + obj.getAltura() - this.getY();
-
-            var minOverlap = Math.min(
-                    Math.min(
-                            overlapBottom,
-                            overlapLeft),
-                    Math.min(
-                            overlapRight,
-                            overlapTop
-                    ));
-
-            if (minOverlap == overlapTop && this.getVelY() > 0) {
-                return CIMA;
-            } else if (minOverlap == overlapBottom && this.getVelY() < 0) {
-                return BAIXO;
-            } else if (minOverlap == overlapLeft && this.getVelX() > 0) {
-                return ESQUERDA;
-            } else if (minOverlap == overlapRight && this.getVelX() < 0) {
-                return DIREITA;
+    public boolean colidir(double xAfrente, double yAfrente, Mapa mapa) {
+        Bloco b = null;
+        for (int l = 0; l < Mapa.LINHAS; l++) {
+            for (int c = 0; c < Mapa.COLUNAS; c++) {
+                b = mapa.getBloco(l, c);
+                if (b != null
+                        && xAfrente < b.getX() + b.getLargura()
+                        && xAfrente + getLargura() > b.getX()
+                        && yAfrente < b.getY() + b.getAltura()
+                        && yAfrente + getAltura() > b.getY() ) {
+                    return true;
+                }
             }
         }
-
-        return NAO_COLIDE;
+        return false;
     }
 
     public int getVida() {
@@ -158,9 +142,11 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         return super.getX();
     }
 
-   
-    
+    public int getDirecao() {
+        return direcao;
+    }
 
-   
-    
+    public void setDirecao(int direcao) {
+        this.direcao = direcao;
+    }
 }
