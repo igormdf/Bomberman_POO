@@ -11,6 +11,7 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 
 import com.bomberman.entidades.Item;
+import com.bomberman.entidades.Jogador;
 
 public class Mapa {
 
@@ -99,6 +100,8 @@ public class Mapa {
                     destruirBloco(l, c);         
                     break;
                 }
+
+                if ()
             }
         }
         return atingidas;

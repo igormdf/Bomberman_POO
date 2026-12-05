@@ -93,6 +93,10 @@ public class Bomberman extends Jogo {
                 detonarBombasAtingidas(fogo);
             }
 
+            if (b.getCelulasFogo().equals(jogador.getColuna(), jogador.getLinha())) {
+
+            }
+
             if (b.terminou()) {
                 it.remove();
                 jogador.bombaTerminou();

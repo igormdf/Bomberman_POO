@@ -59,6 +59,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         return new Bomba(getLinha(), getColuna(), (int) alcanceBomba);
     }
 
+
     public void bombaTerminou() {
         if (bombasAtivadas > 0) {
             bombasAtivadas--;
