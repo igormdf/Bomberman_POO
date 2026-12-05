@@ -12,7 +12,7 @@ import com.bomberman.entidades.Item;
 public class Mapa {
 
     public static final int LINHAS = 15; 
-    public static final int COLUNAS = 16; 
+    public static final int COLUNAS = 15;
     public static final int LARGURA = COLUNAS * Bloco.TAMANHO;
     public static final int ALTURA = LINHAS * Bloco.TAMANHO;
     private static final double CHANCE_BLOCO_DESTRUTIVEL = 0.6;
@@ -28,17 +28,18 @@ public class Mapa {
 
     public void mapaDesenho() {
         try {
-            background = ImageIO.read(getClass().getResource("/imagens/background.png"));
+            background = ImageIO.read(getClass().getResource("/imagens/background15x15.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
+
     private void gerarBlocos() {
         for (int linha = 0; linha < LINHAS; linha++) {
             for (int coluna = 0; coluna < COLUNAS; coluna++) {
                 boolean borda = linha == 0 || coluna == 0 || linha == LINHAS - 1 || coluna == COLUNAS - 1;
-                boolean pilar = linha % 2 == 0 && coluna % 2 == 0 && coluna < COLUNAS - 2;
+                boolean pilar = linha % 2 == 0 && coluna % 2 == 0;
 
                 if (borda || pilar) {
                     blocos[linha][coluna] = new BlocoFixo(linha, coluna);
@@ -49,9 +50,11 @@ public class Mapa {
         }
     }
 
-  
+
     private boolean areaInicial(int linha, int coluna) {
-        return linha + coluna <= 3;
+        int dl = Math.min(linha - 1, LINHAS - 2 - linha);
+        int dc = Math.min(coluna - 1, COLUNAS - 2 - coluna);
+        return dl + dc <= 1; // canto + 2 células vizinhas, nos 4 cantos
     }
 
     public void desenhar(Graphics2D g) {
