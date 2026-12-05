@@ -13,6 +13,7 @@ import com.bomberman.base.Atualizavel;
 import com.bomberman.base.Hitbox;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.mapa.Bloco;
+import com.bomberman.mapa.Mapa;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -98,14 +99,13 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         if (frames != null && frames.length > 0) {
             BufferedImage img = frames[frameAtual % frames.length];
 
-            // a escala é a mesma para todos os frames da direção: o frame mais alto
-            // ocupa a altura do jogador, e os outros mantêm a proporção
+        
             double escala = (double) getAltura() / alturaMax.get(direcaoAtual);
             int w = (int) Math.round(img.getWidth() * escala);
             int h = (int) Math.round(img.getHeight() * escala);
 
-            int dx = (int) getX() + (getLargura() - w) / 2;  // centraliza na hitbox
-            int dy = (int) getY() + getAltura() - h;         // alinha os pés na base
+            int dx = (int) getX() + (getLargura() - w) / 2;  
+            int dy = (int) getY() + getAltura() - h;         
             g.drawImage(img, dx, dy, w, h, null);
         } else {
             g.setColor(Color.BLACK);
@@ -126,11 +126,21 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         }
     }
 
-    public boolean colide(ObjetoJogo obj) {
-        return getY() + getAltura() > obj.getY() &&
-                getY() < obj.getY() + obj.getAltura() &&
-                getX() < obj.getX() + obj.getLargura() &&
-                getX() + getLargura() > obj.getX();
+     public boolean colidir(double xAfrente, double yAfrente, Mapa mapa) {
+        Bloco b = null;
+        for (int l = 0; l < Mapa.LINHAS; l++) {
+            for (int c = 0; c < Mapa.COLUNAS; c++) {
+                b = mapa.getBloco(l, c);
+                if (b != null
+                        && xAfrente < b.getX() + b.getLargura()
+                        && xAfrente + getLargura() > b.getX()
+                        && yAfrente < b.getY() + b.getAltura()
+                        && yAfrente + getAltura() > b.getY() ) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
     public int getLinha() {
         return (int) (getY() + getAltura() / 2.0) / Bloco.TAMANHO;
@@ -144,6 +154,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         bombasAtivadas++; 
         return new Bomba(getLinha(), getColuna(), (int) alcanceBomba);
     }
+
 
     public void bombaTerminou() {
         if (bombasAtivadas > 0) {
