@@ -12,7 +12,7 @@ import com.bomberman.entidades.Item;
 public class Mapa {
 
     public static final int LINHAS = 15; 
-    public static final int COLUNAS = 16; 
+    public static final int COLUNAS = 15;
     public static final int LARGURA = COLUNAS * Bloco.TAMANHO;
     public static final int ALTURA = LINHAS * Bloco.TAMANHO;
     private static final double CHANCE_BLOCO_DESTRUTIVEL = 0.6;
@@ -84,4 +84,6 @@ public class Mapa {
     public BufferedImage getBackground() {
         return background;
     }
+
+
 }
