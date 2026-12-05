@@ -6,20 +6,21 @@ import java.awt.Graphics2D;
 import com.bomberman.base.Atualizavel;
 import com.bomberman.base.Hitbox;
 import com.bomberman.base.ObjetoJogo;
+import com.bomberman.mapa.Bloco;
 
 public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
-        public static final int NAO_COLIDE = 0;
+    public static final int NAO_COLIDE = 0;
     public static final int CIMA = 1;
     public static final int BAIXO = 2;
     public static final int ESQUERDA = 3;
     public static final int DIREITA = 4;
 
 
-    private int vida;
-    private int maxbombas;
-    private int bombasAtivadas;
-    private double alcanceBomba;
+    private int vida = 1;
+    private int maxbombas = 1;
+    private int bombasAtivadas = 0;
+    private double alcanceBomba = 1; 
     private int pontos;
 
     public Jogador(double x, double y, double velX, double velY, int largura, int altura) {
@@ -44,6 +45,24 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
                 getY() < obj.getY() + obj.getAltura() &&
                 getX() < obj.getX() + obj.getLargura() &&
                 getX() + getLargura() > obj.getX();
+    }
+    public int getLinha() {
+        return (int) (getY() + getAltura() / 2.0) / Bloco.TAMANHO;
+    }
+
+    public int getColuna() {
+        return (int) (getX() + getLargura() / 2.0) / Bloco.TAMANHO;
+    }
+
+    public Bomba colocarBomba() {
+        bombasAtivadas++; 
+        return new Bomba(getLinha(), getColuna(), (int) alcanceBomba);
+    }
+
+    public void bombaTerminou() {
+        if (bombasAtivadas > 0) {
+            bombasAtivadas--;
+        }
     }
 
     public int getVida() {
