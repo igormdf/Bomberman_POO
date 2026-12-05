@@ -8,12 +8,12 @@ public abstract class ObjetoJogo implements Hitbox, Atualizavel {
     private double velX, velY;
     private int largura, altura;
 
-    public ObjetoJogo(double x, double y, double velX, double velY, int largura, int altura) {
+    public ObjetoJogo(double x, double y, double velX, double velY, int altura, int largura) {
         this.x = x;
         this.y = y;
         this.velX = velX;
         this.velY = velY;
-        this.largura = largura;
+        this.largura = largura ;
         this.altura = altura;
     }
 
