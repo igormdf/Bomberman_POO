@@ -2,11 +2,19 @@ package com.bomberman.entidades;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.imageio.ImageIO;
 
 import com.bomberman.base.Atualizavel;
 import com.bomberman.base.Hitbox;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.mapa.Bloco;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
@@ -16,6 +24,15 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     public static final int ESQUERDA = 3;
     public static final int DIREITA = 4;
 
+    public static class FrameInfo {
+        public int x, y, w, h;
+    }
+
+    private final Map<String, BufferedImage[]> animacoes = new HashMap<>();
+    private final Map<String, Integer> alturaMax = new HashMap<>();
+    private String direcaoAtual = "idle";
+    private int frameAtual = 0;
+    private long ultimaTroca = 0;
 
     private int vida = 1;
     private int maxbombas = 1;
@@ -25,22 +42,91 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
     public Jogador(double x, double y, double velX, double velY, int largura, int altura) {
         super(x, y, velX, velY, largura, altura);
+        carregarSprites();
+    }
+
+    private void carregarSprites() {
+        try (var arquivoJson = getClass().getResourceAsStream("/imagens/move.json")) {
+
+            Map<String, List<FrameInfo>> animacoesJson = new ObjectMapper()
+                    .readValue(arquivoJson, new TypeReference<>() {});
+
+            BufferedImage spritesheet = ImageIO.read(
+                    getClass().getResource("/imagens/spritesMovimentacao.png"));
+
+            for (var animacao : animacoesJson.entrySet()) {
+                List<FrameInfo> listaFrames = animacao.getValue();
+                BufferedImage[] imagensFrames = new BufferedImage[listaFrames.size()];
+                int maiorAltura = 0;
+
+                for (int i = 0; i < listaFrames.size(); i++) {
+                    FrameInfo frame = listaFrames.get(i);
+
+                    imagensFrames[i] = spritesheet.getSubimage(
+                            frame.x, frame.y, frame.w, frame.h);
+
+                    maiorAltura = Math.max(maiorAltura, frame.h);
+                }
+
+                animacoes.put(animacao.getKey(), imagensFrames);
+                alturaMax.put(animacao.getKey(), maiorAltura);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void andarEsquerda() { mudarDirecao("esquerda"); }
+    public void andarDireita()  { mudarDirecao("direita"); }
+    public void andarCima()     { mudarDirecao("cima"); }
+    public void andarBaixo()    { mudarDirecao("baixo"); }
+    public void parar()         { mudarDirecao("idle"); }
+
+    private void mudarDirecao(String nova) {
+        if (!nova.equals(direcaoAtual)) {
+            direcaoAtual = nova;
+            frameAtual = 0;
+            ultimaTroca = System.currentTimeMillis();
+        }
     }
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.setColor(Color.BLACK);
-        g.fillRect((int)getX(), (int)getY(), getAltura(), getLargura());
-        
+        BufferedImage[] frames = animacoes.get(direcaoAtual);
+
+        if (frames != null && frames.length > 0) {
+            BufferedImage img = frames[frameAtual % frames.length];
+
+            // a escala é a mesma para todos os frames da direção: o frame mais alto
+            // ocupa a altura do jogador, e os outros mantêm a proporção
+            double escala = (double) getAltura() / alturaMax.get(direcaoAtual);
+            int w = (int) Math.round(img.getWidth() * escala);
+            int h = (int) Math.round(img.getHeight() * escala);
+
+            int dx = (int) getX() + (getLargura() - w) / 2;  // centraliza na hitbox
+            int dy = (int) getY() + getAltura() - h;         // alinha os pés na base
+            g.drawImage(img, dx, dy, w, h, null);
+        } else {
+            g.setColor(Color.BLACK);
+            g.fillRect((int) getX(), (int) getY(), getLargura(), getAltura());
+        }
     }
 
     @Override
     public void atualizar() {
-        
+        long agora = System.currentTimeMillis();
+
+        if (!direcaoAtual.equals("idle") && agora - ultimaTroca > 120) {
+            BufferedImage[] frames = animacoes.get(direcaoAtual);
+            if (frames != null && frames.length > 0) {
+                frameAtual = (frameAtual + 1) % frames.length;
+            }
+            ultimaTroca = agora;
+        }
     }
 
     public boolean colide(ObjetoJogo obj) {
-
         return getY() + getAltura() > obj.getY() &&
                 getY() < obj.getY() + obj.getAltura() &&
                 getX() < obj.getX() + obj.getLargura() &&
@@ -66,94 +152,45 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         }
     }
 
-    public int getVida() {
-        return vida;
-    }
+    public int getVida() { return vida; }
+    public void setVida(int vida) { this.vida = vida; }
 
-    public void setVida(int vida) {
-        this.vida = vida;
-    }
+    public int getMaxbombas() { return maxbombas; }
+    public void setMaxbombas(int maxbombas) { this.maxbombas = maxbombas; }
 
-    public int getMaxbombas() {
-        return maxbombas;
-    }
+    public int getBombasAtivadas() { return bombasAtivadas; }
+    public void setBombasAtivadas(int bombasAtivadas) { this.bombasAtivadas = bombasAtivadas; }
 
-    public void setMaxbombas(int maxbombas) {
-        this.maxbombas = maxbombas;
-    }
+    public double getAlcanceBomba() { return alcanceBomba; }
+    public void setAlcanceBomba(double alcanceBomba) { this.alcanceBomba = alcanceBomba; }
 
-    public int getBombasAtivadas() {
-        return bombasAtivadas;
-    }
-
-    public void setBombasAtivadas(int bombasAtivadas) {
-        this.bombasAtivadas = bombasAtivadas;
-    }
-
-    public double getAlcanceBomba() {
-        return alcanceBomba;
-    }
-
-    public void setAlcanceBomba(double alcanceBomba) {
-        this.alcanceBomba = alcanceBomba;
-    }
-
-    public int getPontos() {
-        return pontos;
-    }
-
-    public void setPontos(int pontos) {
-        this.pontos = pontos;
-    }
+    public int getPontos() { return pontos; }
+    public void setPontos(int pontos) { this.pontos = pontos; }
 
     @Override
-    public double getDistancia(ObjetoJogo obj) {
-        return super.getDistancia(obj);
-    }
+    public double getDistancia(ObjetoJogo obj) { return super.getDistancia(obj); }
 
     @Override
-    public void setVelY(double velY) {
-        super.setVelY(velY);
-    }
+    public void setVelY(double velY) { super.setVelY(velY); }
 
     @Override
-    public double getVelY() {
-        return super.getVelY();
-    }
+    public double getVelY() { return super.getVelY(); }
 
     @Override
-    public void setVelX(double velX) {
-        super.setVelX(velX);
-    }
+    public void setVelX(double velX) { super.setVelX(velX); }
 
     @Override
-    public double getVelX() {
-        return super.getVelX();
-    }
+    public double getVelX() { return super.getVelX(); }
 
     @Override
-    public void setY(double y) {
-        super.setY(y);
-    }
+    public void setY(double y) { super.setY(y); }
 
     @Override
-    public double getY() {
-        return super.getY();
-    }
+    public double getY() { return super.getY(); }
 
     @Override
-    public void setX(double x) {
-        super.setX(x);
-    }
+    public void setX(double x) { super.setX(x); }
 
     @Override
-    public double getX() {
-        return super.getX();
-    }
-
-   
-    
-
-   
-    
+    public double getX() { return super.getX(); }
 }

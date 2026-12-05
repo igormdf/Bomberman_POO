@@ -20,11 +20,12 @@ public class Bomberman extends Jogo {
         private Map<Integer, Boolean> teclasPressionadas;
         List<Bomba> bomba = new ArrayList<>();
 
+    Mapa mapa = new Mapa();
+    Jogador jogador = new Jogador(40, 40, 5, 5, 40, 40);
 
-    private boolean limiteEsquerdaBaixo, limiteDireitaCima;
     @Override
     public void inicializar(int altura, int largura) {
-        super.inicializar(altura,largura);
+        super.inicializar(altura, largura);
         teclasPressionadas = new HashMap<>();
 
         teclasPressionadas.put(KeyEvent.VK_W, false);
@@ -34,25 +35,30 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_SPACE, false);
     }
 
-    Mapa mapa = new Mapa();
-    Jogador jogador = new Jogador(50,50, 5, 5 , 30, 40);
-
     @Override
     public void atualizar() {
-        tratarBordas();
+        boolean esquerda = teclasPressionadas.get(KeyEvent.VK_A);
+        boolean direita  = teclasPressionadas.get(KeyEvent.VK_D);
+        boolean baixo    = teclasPressionadas.get(KeyEvent.VK_S);
+        boolean cima     = teclasPressionadas.get(KeyEvent.VK_W);
 
-
-        if (teclasPressionadas.get(KeyEvent.VK_A) & !limiteEsquerdaBaixo) {
+        if (esquerda && jogador.getX() > 0) {
             jogador.setX(jogador.getX() - jogador.getVelX());
-        } else if (teclasPressionadas.get(KeyEvent.VK_D) & !limiteDireitaCima) {
+            jogador.andarEsquerda();
+        } else if (direita && jogador.getX() < getLargura() - jogador.getLargura()) {
             jogador.setX(jogador.getX() + jogador.getVelX());
-        } else if (teclasPressionadas.get(KeyEvent.VK_S) & !limiteEsquerdaBaixo) {
+            jogador.andarDireita();
+        } else if (baixo && jogador.getY() < getAltura() - jogador.getAltura()) {
             jogador.setY(jogador.getY() + jogador.getVelY());
-        } else if (teclasPressionadas.get(KeyEvent.VK_W) & !limiteDireitaCima) {
+            jogador.andarBaixo();
+        } else if (cima && jogador.getY() > 0) {
             jogador.setY(jogador.getY() - jogador.getVelY());
+            jogador.andarCima();
+        } else {
+            jogador.parar();
         }
 
-
+        jogador.atualizar();
         if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
             tentarColocarBomba();
         }
@@ -124,6 +130,7 @@ public class Bomberman extends Jogo {
         jogador.desenhar(g);
     }
 
+    @Override
     public void teclaPressionada(KeyEvent e) {
         teclasPressionadas.put(e.getKeyCode(), true);
     }
@@ -131,14 +138,5 @@ public class Bomberman extends Jogo {
     @Override
     public void teclaLiberada(KeyEvent e) {
         teclasPressionadas.put(e.getKeyCode(), false);
-    }
-
-    public void tratarBordas() {
-        if (jogador.getX() <= 0 | jogador.getY() >= getAltura() - (jogador.getAltura())) {
-            limiteEsquerdaBaixo = true;
-        } else limiteEsquerdaBaixo = false;
-        if (jogador.getX() >= (getLargura() - jogador.getLargura()) | jogador.getY() <= 0) {
-            limiteDireitaCima = true;
-        } else limiteDireitaCima = false;
     }
 }
