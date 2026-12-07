@@ -10,6 +10,7 @@ import javax.imageio.ImageIO;
 
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.mapa.Bloco;
+import com.bomberman.telas.Hud;
 
 public class Bomba extends ObjetoJogo {
 
@@ -64,7 +65,7 @@ public class Bomba extends ObjetoJogo {
             return;
         }
         for (Point c : celulasFogo) {
-            g.drawImage(quadro, c.x * Bloco.TAMANHO, c.y * Bloco.TAMANHO, Bloco.TAMANHO, Bloco.TAMANHO, null);
+            g.drawImage(quadro, c.x * Bloco.TAMANHO, (c.y * Bloco.TAMANHO) + Hud.espacoHud, Bloco.TAMANHO, Bloco.TAMANHO, null);
         }
     }
 
