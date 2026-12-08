@@ -1,4 +1,49 @@
 package com.bomberman.telas;
 
+import com.bomberman.entidades.Jogador;
+import com.bomberman.mapa.Mapa;
+
+import javax.swing.border.StrokeBorder;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+
 public class Hud {
+
+    int segundos = 59;
+    int minutos = 4;
+    public static final int espacoHud = 64;
+    private BufferedImage perfil;
+
+    public Hud() {
+
+    }
+    public void deseharEstatisticas(Graphics2D g, int ticks, Jogador jogador) {
+
+        perfil = jogador.getPerfil();
+        int jogadorPontos = jogador.getPontos();
+        int jogadorVida = jogador.getVida();
+
+        if (ticks % 60 == 0) {
+            segundos--;
+            if (segundos % 60 == 0) {
+                minutos--;
+                segundos = 0;
+            }
+        }
+
+        g.setColor(Color.YELLOW);
+        g.setFont(new Font("Arial", Font.BOLD, 15));
+
+        g.drawString("Pontuação: " + jogadorPontos,10, 20);
+        g.drawString(String.format("Tempo: %02d:%02d", minutos, segundos), 130, 20);
+
+        g.drawString("Vidas: " + jogadorVida + "X", 90, 50);
+        g.drawString("Perfil: ", 10, 50);
+        g.setColor(Color.WHITE);
+        g.drawRect(59,24,22,32);
+        g.setStroke(new BasicStroke(3));
+        g.setColor(Color.DARK_GRAY);
+        g.drawRect(0,1, Mapa.LARGURA - 2,Hud.espacoHud - 2);
+        g.drawImage(perfil, 60, 25, 20, 30, null);
+    }
 }
