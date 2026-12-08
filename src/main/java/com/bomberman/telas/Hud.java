@@ -27,7 +27,7 @@ public class Hud {
             segundos--;
             if (segundos % 60 == 0) {
                 minutos--;
-                segundos = 0;
+                segundos = 59;
             }
         }
 

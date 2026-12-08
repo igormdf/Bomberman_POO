@@ -1,0 +1,43 @@
+package com.bomberman.telas;
+
+import com.bomberman.mapa.Mapa;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+
+public class MenuInicial {
+
+    private final int alturaMenu = Hud.espacoHud + Mapa.ALTURA;
+    private final int larguraMenu = Mapa.LARGURA;
+    private BufferedImage imagem;
+    public MenuInicial() {
+        carregarImagem();
+    }
+    private void carregarImagem() {
+        try {
+            imagem = ImageIO.read(getClass().getResource("/imagens/MenuInicial.png"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    public void desenharInicial(Graphics2D g) {
+        int tamanhoOpcoes = 320;
+
+        g.drawImage(imagem,0,0, larguraMenu,alturaMenu, null);
+        g.setColor(new Color(35, 187, 187, 215));
+        g.fillRect((larguraMenu / 2) - (tamanhoOpcoes / 2),
+                (alturaMenu / 2) - (tamanhoOpcoes / 2),
+                    tamanhoOpcoes, tamanhoOpcoes);
+        g.setColor(Color.YELLOW);
+        g.setStroke(new BasicStroke(5));
+        g.drawRect((larguraMenu / 2) - (tamanhoOpcoes / 2),
+                (alturaMenu / 2) - (tamanhoOpcoes / 2),
+                    tamanhoOpcoes, tamanhoOpcoes);
+        g.setFont(new Font("Arial", Font.BOLD, 20));
+        g.drawString("COMEÇAR", larguraMenu / 2 - 50, alturaMenu / 2);
+        g.setFont(new Font("Arial", Font.BOLD, 10));
+        g.drawString("(pressione ENTER)", larguraMenu / 2 - 45, alturaMenu / 2 + 13);
+    }
+}
