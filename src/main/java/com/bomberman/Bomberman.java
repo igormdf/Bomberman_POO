@@ -1,8 +1,6 @@
 package com.bomberman;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.Point;
+import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -15,11 +13,13 @@ import com.bomberman.entidades.Bomba;
 import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
+import com.bomberman.telas.Hud;
 
 public class Bomberman extends Jogo {
 
         private Map<Integer, Boolean> teclasPressionadas;
         List<Bomba> bomba = new ArrayList<>();
+        int ticks,timeSeg, timeMin;
 
         // quanto o jogador pode estar desalinhado de um corredor e ainda
         // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
@@ -27,6 +27,7 @@ public class Bomberman extends Jogo {
 
     Mapa mapa = new Mapa();
     Jogador jogador = new Jogador(40, 40, 5, 5, 40, 40);
+    Hud hud = new Hud();
 
     @Override
     public void inicializar(int altura, int largura) {
@@ -42,6 +43,8 @@ public class Bomberman extends Jogo {
 
     @Override
     public void atualizar() {
+        ticks++;
+
         movimentarJogador();
         jogador.atualizar();
         if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
@@ -82,6 +85,7 @@ public class Bomberman extends Jogo {
                 List<Point> fogo = mapa.explodir(b.getLinha(), b.getColuna(), b.getAlcance());
                 b.setCelulasFogo(fogo);
                 detonarBombasAtingidas(fogo);
+
             }
 
           
@@ -111,6 +115,7 @@ public class Bomberman extends Jogo {
             bomba.desenhar(g);
         }
         jogador.desenhar(g);
+        hud.deseharEstatisticas(g, ticks, jogador);
     }
 
     @Override
@@ -156,7 +161,7 @@ public class Bomberman extends Jogo {
         }
         // bateu numa pedra: se estiver quase alinhado com um corredor,
         // desliza na vertical em direção a ele para conseguir entrar
-        double yAlinhado = alinharComGrade(y);
+        double yAlinhado = alinharComGrade(y, Hud.espacoHud);
         if (yAlinhado != y && Math.abs(yAlinhado - y) <= TOLERANCIA_QUINA
                 && !jogador.colidir(novoX, yAlinhado, mapa)) {
             double passo = Math.signum(yAlinhado - y) * Math.min(Math.abs(yAlinhado - y), jogador.getVelY());
@@ -177,7 +182,7 @@ public class Bomberman extends Jogo {
         }
         // bateu numa pedra: se estiver quase alinhado com um corredor,
         // desliza na horizontal em direção a ele para conseguir entrar
-        double xAlinhado = alinharComGrade(x);
+        double xAlinhado = alinharComGrade(x, 0);
         if (xAlinhado != x && Math.abs(xAlinhado - x) <= TOLERANCIA_QUINA
                 && !jogador.colidir(xAlinhado, novoY, mapa)) {
             double passo = Math.signum(xAlinhado - x) * Math.min(Math.abs(xAlinhado - x), jogador.getVelX());
@@ -187,7 +192,7 @@ public class Bomberman extends Jogo {
         }
     }
 
-    private static double alinharComGrade(double posicao) {
-        return Math.round(posicao / Bloco.TAMANHO) * (double) Bloco.TAMANHO;
+    private static double alinharComGrade(double posicao, double espaco) {
+        return espaco + Math.round((posicao - espaco) / Bloco.TAMANHO) * (double) Bloco.TAMANHO;
     }
 }

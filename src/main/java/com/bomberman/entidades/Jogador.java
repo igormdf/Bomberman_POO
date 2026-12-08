@@ -3,6 +3,7 @@ package com.bomberman.entidades;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import com.bomberman.base.Hitbox;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
+import com.bomberman.telas.Hud;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -29,6 +31,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         public int x, y, w, h;
     }
 
+    private BufferedImage perfil;
     private final Map<String, BufferedImage[]> animacoes = new HashMap<>();
     private final Map<String, Integer> alturaMax = new HashMap<>();
     private String direcaoAtual = "idle";
@@ -36,7 +39,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     private long ultimaTroca = 0;
 
     private int vida = 1;
-    private int maxbombas = 1;
+    private int maxbombas = 2;
     private int bombasAtivadas = 0;
     private double alcanceBomba = 1; 
     private int pontos;
@@ -54,6 +57,8 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
             BufferedImage spritesheet = ImageIO.read(
                     getClass().getResource("/imagens/spritesMovimentacao.png"));
+
+            perfil = spritesheet.getSubimage( 129, 99, 114, 175 );
 
             for (var animacao : animacoesJson.entrySet()) {
                 List<FrameInfo> listaFrames = animacao.getValue();
@@ -143,7 +148,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         return false;
     }
     public int getLinha() {
-        return (int) (getY() + getAltura() / 2.0) / Bloco.TAMANHO;
+        return (int) ((getY() - Hud.espacoHud) + getAltura() / 2.0) / Bloco.TAMANHO;
     }
 
     public int getColuna() {
@@ -203,4 +208,8 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
     @Override
     public double getX() { return super.getX(); }
+
+    public BufferedImage getPerfil() {
+            return perfil;
+    }
 }
