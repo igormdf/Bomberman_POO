@@ -1,8 +1,7 @@
 package com.bomberman.entidades;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
-import java.ulti.ArrayList;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -33,7 +32,7 @@ public class InimigoPerseguidor extends Inimigo{
 
         for (int dir : direcoesDisponiveis){
             double proxX = getX() + deltaX(dir) * velocidade;
-            double proxY = getY() = deltaY(dir) * velocidade;
+            double proxY = getY() + deltaY(dir) * velocidade;
 
             double distanciaManhattan = Math.abs(proxX - alvo.getX()) + Math.abs(proxY - alvo.getY());
             if (distanciaManhattan < menorDistancia){
@@ -46,7 +45,7 @@ public class InimigoPerseguidor extends Inimigo{
 
     @Override
     public void desenhar(Graphics2D g){
-        g.setcolor(Color.MAGENTA);
+      //  g.setcolor(Color.MAGENTA);
         g.fillRect((int) getX(), (int) getY(), getLargura(), getAltura());
     }
 }

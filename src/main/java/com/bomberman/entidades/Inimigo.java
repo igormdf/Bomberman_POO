@@ -2,7 +2,6 @@ package com.bomberman.entidades;
 
 import java.awt.Color; 
 import java.awt.Graphics2D;
-import java.util.ArrayList; 
 import java.util.List; 
 import java.util.Random;
 
@@ -24,7 +23,7 @@ public abstract class Inimigo extends ObjetoJogo implements Hitbox, Atualizavel 
     protected final Random random = new Random ();
 
     public Inimigo(double x, double y, double velX, double velY, int largura, int altura, int vida, double velocidade, int pontos){
-        super(x, y, largura, altura, );
+        super(x, y, 0, 0, largura, altura );
         this.vida = vida;
         this.velocidade = velocidade;
         this.pontos = pontos;
@@ -47,7 +46,7 @@ public abstract class Inimigo extends ObjetoJogo implements Hitbox, Atualizavel 
     @Override
     public void desenhar(Graphics2D g) {
         g.setColor(Color.RED);
-        g.fillRect((int) getX(), (int) getT(), getLargura(), getAltura());
+        g.fillRect((int) getX(), (int) getY(), getLargura(), getAltura());
     }
 
     public void definirNovaDirecao(Jogador alvo, List<Integer> direcoesLivres){
