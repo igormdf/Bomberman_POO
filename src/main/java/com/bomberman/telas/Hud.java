@@ -22,7 +22,7 @@ public class Hud {
         int jogadorPontos = jogador.getPontos();
         int jogadorVida = jogador.getVida();
 
-        if (ticks % 60 == 0) {
+        if (ticks % 60 == 0 && segundos > 0) {
             segundos--;
             if (segundos % 60 == 0 && minutos > 0) {
                 minutos--;

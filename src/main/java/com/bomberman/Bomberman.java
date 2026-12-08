@@ -52,25 +52,36 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_D, false);
         teclasPressionadas.put(KeyEvent.VK_SPACE, false);
         teclasPressionadas.put(KeyEvent.VK_ENTER, false);
+        teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
     }
 
     @Override
     public void atualizar() {
-    if (estado == Estado.EMJOGO) {
-        ticks++;
+        switch (estado) {
+            case EMJOGO -> {
+                ticks++;
 
-        movimentarJogador();
-        jogador.atualizar();
-        if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
-            tentarColocarBomba();
+                movimentarJogador();
+                jogador.atualizar();
+                if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
+                    tentarColocarBomba();
+                }
+                    atualizarBombas();
+                if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
+                    estado = Estado.PAUSA;
+                }
+            }
+            case MENU -> {
+                if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
+                    estado = Estado.EMJOGO;
+                }
+            }
+            case PAUSA -> {
+                    if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
+                        estado = Estado.EMJOGO;
+                    }
+            }
         }
-
-        atualizarBombas();
-    } else if (estado == Estado.MENU) {
-        if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
-            estado = Estado.EMJOGO;
-        }
-    }
     }
 
 
