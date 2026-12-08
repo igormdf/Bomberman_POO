@@ -5,7 +5,8 @@ import com.bomberman.mapa.Mapa;
 
 public class Main {
     public static void main(String[] args) {
-        Janela janela = new Janela(new Bomberman(), "BomberMan", Mapa.LARGURA, Mapa.ALTURA);
+        final int espacoHud = 64;
+        Janela janela = new Janela(new Bomberman(), "BomberMan", Mapa.LARGURA, Mapa.ALTURA + espacoHud);
         janela.exibir();
         System.out.println("Jogo iniciado!!!");
     }

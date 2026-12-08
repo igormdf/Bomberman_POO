@@ -1,5 +1,7 @@
 package com.bomberman.base;
 
+import com.bomberman.telas.Hud;
+
 import java.awt.Graphics2D;
 
 public abstract class ObjetoJogo implements Hitbox, Atualizavel {
@@ -10,7 +12,7 @@ public abstract class ObjetoJogo implements Hitbox, Atualizavel {
 
     public ObjetoJogo(double x, double y, double velX, double velY, int altura, int largura) {
         this.x = x;
-        this.y = y;
+        this.y = y + Hud.espacoHud;
         this.velX = velX;
         this.velY = velY;
         this.largura = largura ;

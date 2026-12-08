@@ -45,7 +45,7 @@ public class InimigoPerseguidor extends Inimigo{
 
     @Override
     public void desenhar(Graphics2D g){
-      //  g.setcolor(Color.MAGENTA);
+        g.setColor(Color.MAGENTA);
         g.fillRect((int) getX(), (int) getY(), getLargura(), getAltura());
     }
 }
