@@ -1,5 +1,6 @@
 package com.bomberman.entidades;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,7 +46,7 @@ public class InimigoPerseguidor extends Inimigo{
 
     @Override
     public void desenhar(Graphics2D g){
-      //  g.setcolor(Color.MAGENTA);
+        g.setColor(Color.MAGENTA);
         g.fillRect((int) getX(), (int) getY(), getLargura(), getAltura());
     }
 }

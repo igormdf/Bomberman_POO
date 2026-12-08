@@ -23,7 +23,7 @@ public abstract class Inimigo extends ObjetoJogo implements Hitbox, Atualizavel 
     protected final Random random = new Random ();
 
     public Inimigo(double x, double y, double velX, double velY, int largura, int altura, int vida, double velocidade, int pontos){
-        super(x, y, 0, 0, largura, altura );
+        super(x, y, 0, 0, largura, altura);
         this.vida = vida;
         this.velocidade = velocidade;
         this.pontos = pontos;

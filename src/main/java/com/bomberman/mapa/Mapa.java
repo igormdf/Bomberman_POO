@@ -11,6 +11,7 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 
 import com.bomberman.entidades.Item;
+import com.bomberman.telas.Hud;
 
 public class Mapa {
 
@@ -61,7 +62,7 @@ public class Mapa {
     }
 
     public void desenhar(Graphics2D g) {
-        g.drawImage(background, 0, 0, LARGURA, ALTURA, null);
+        g.drawImage(background, 0, Hud.espacoHud, LARGURA, ALTURA, null);
         for (Bloco[] linha : blocos) {
             for (Bloco bloco : linha) {
                 if (bloco != null) {
@@ -116,4 +117,6 @@ public class Mapa {
     public BufferedImage getBackground() {
         return background;
     }
+
+
 }
