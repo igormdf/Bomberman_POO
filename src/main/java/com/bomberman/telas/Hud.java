@@ -3,7 +3,6 @@ package com.bomberman.telas;
 import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Mapa;
 
-import javax.swing.border.StrokeBorder;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
@@ -23,11 +22,11 @@ public class Hud {
         int jogadorPontos = jogador.getPontos();
         int jogadorVida = jogador.getVida();
 
-        if (ticks % 60 == 0) {
+        if (ticks % 60 == 0 && segundos > 0) {
             segundos--;
-            if (segundos % 60 == 0) {
+            if (segundos % 60 == 0 && minutos > 0) {
                 minutos--;
-                segundos = 0;
+                segundos = 59;
             }
         }
 
@@ -42,8 +41,11 @@ public class Hud {
         g.setColor(Color.WHITE);
         g.drawRect(59,24,22,32);
         g.setStroke(new BasicStroke(3));
-        g.setColor(Color.DARK_GRAY);
+        g.setColor(Color.YELLOW);
         g.drawRect(0,1, Mapa.LARGURA - 2,Hud.espacoHud - 2);
         g.drawImage(perfil, 60, 25, 20, 30, null);
+        g.setColor(Color.BLACK);
+        g.setStroke(new BasicStroke(10));
+        g.drawRect(0, Hud.espacoHud + 3, Mapa.LARGURA - 5, Mapa.ALTURA - 5);
     }
 }
