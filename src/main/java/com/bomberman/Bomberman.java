@@ -11,8 +11,10 @@ import java.util.Map;
 
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
+import com.bomberman.base.ObjetoJogo;
 import com.bomberman.entidades.Bomba;
 import com.bomberman.entidades.Explosao;
+import com.bomberman.entidades.Inimigo;
 import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
@@ -24,6 +26,9 @@ public class Bomberman extends Jogo {
         private Map<Integer, Boolean> teclasPressionadas;
         List<Bomba> bomba = new ArrayList<>();
         List<Explosao> explosoes = new ArrayList<>();
+        // inimigos em jogo; não tem nada aqui por enquanto (quem for cuidar dos inimigos usa essa lista)
+        // mas o fogo já sabe derrotá-los
+        List<Inimigo> inimigos = new ArrayList<>();
         int ticks,timeSeg, timeMin;
         private Mapa mapa;
         private Hud hud;
@@ -34,6 +39,9 @@ public class Bomberman extends Jogo {
         // quanto o jogador pode estar desalinhado de um corredor e ainda
         // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
         private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
+
+        // pontos que o jogador ganha ao derrotar um inimigo (qualquer tipo)
+        private static final int PONTOS_POR_INIMIGO = 100;
 
 
     @Override
@@ -71,6 +79,7 @@ public class Bomberman extends Jogo {
                 }
                     atualizarExplosoes();
                     atualizarBombas();
+                    verificarDanoDasExplosoes();
                 if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
                     estado = Estado.PAUSA;
                 }
@@ -101,6 +110,9 @@ public class Bomberman extends Jogo {
             }
             for (Bomba bomba : bomba) {
                 bomba.desenhar(g);
+            }
+            for (Inimigo inimigo : inimigos) {
+                inimigo.desenhar(g);
             }
             jogador.desenhar(g);
             hud.deseharEstatisticas(g, ticks, jogador);
@@ -163,6 +175,35 @@ public class Bomberman extends Jogo {
                 it.remove();
             }
         }
+    }
+
+    // confere quem está no fogo das explosões visíveis:
+    // - jogador: perde 1 vida (o Jogador ignora o dano enquanto estiver invencível)
+    // - inimigo: sai do jogo e o jogador ganha PONTOS_POR_INIMIGO
+    private void verificarDanoDasExplosoes() {
+        if (explosoes.isEmpty()) {
+            return;
+        }
+        if (estaNoFogo(jogador)) {
+            jogador.levarDano();
+        }
+        Iterator<Inimigo> it = inimigos.iterator();
+        while (it.hasNext()) {
+            Inimigo inimigo = it.next();
+            if (estaNoFogo(inimigo)) {
+                it.remove();    // saiu da lista = derrotado uma vez só
+                jogador.ganharPontos(PONTOS_POR_INIMIGO);
+            }
+        }
+    }
+
+    private boolean estaNoFogo(ObjetoJogo alvo) {
+        for (Explosao explosao : explosoes) {
+            if (explosao.atinge(alvo)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // mantém as explosões na ordem em que as bombas foram colocadas, para o
