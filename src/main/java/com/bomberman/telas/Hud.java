@@ -32,21 +32,29 @@ public class Hud {
                 segundos = 59;
             }
         }
-
-        g.setColor(Color.YELLOW);
+        //Fonte
         g.setFont(new Font("Arial", Font.BOLD, 15));
 
+        //Desenhando cronometro e contador de pontos
+        g.setColor(Color.YELLOW);
         g.drawString("Pontuação: " + jogadorPontos,10, 20);
         g.drawString(String.format("Tempo: %02d:%02d", minutos, segundos), 130, 20);
 
+        //Desenhando contador de vidas e perfil do jogador
         g.drawString("Vidas: " + jogadorVida + "X", 90, 50);
         g.drawString("Perfil: ", 10, 50);
+
+        //Desenhando a imagem do perfil do jogador
+        g.drawImage(perfil, 60, 25, 20, 30, null);
         g.setColor(Color.WHITE);
         g.drawRect(59,24,22,32);
+
+        //Contorno do Hud
         g.setStroke(new BasicStroke(3));
         g.setColor(Color.YELLOW);
         g.drawRect(0,1, Mapa.LARGURA - 2,Hud.espacoHud - 2);
-        g.drawImage(perfil, 60, 25, 20, 30, null);
+
+         //Contorno do mapa
         g.setColor(Color.BLACK);
         g.setStroke(new BasicStroke(10));
         g.drawRect(0, Hud.espacoHud + 3, Mapa.LARGURA - 5, Mapa.ALTURA - 5);

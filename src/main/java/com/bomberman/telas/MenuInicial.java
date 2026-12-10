@@ -9,8 +9,6 @@ import java.io.IOException;
 
 public class MenuInicial {
 
-    private final int alturaMenu = Hud.espacoHud + Mapa.ALTURA;
-    private final int larguraMenu = Mapa.LARGURA;
     private BufferedImage imagem;
     public MenuInicial() {
         carregarImagem();
@@ -23,6 +21,10 @@ public class MenuInicial {
         }
     }
     public void desenharInicial(Graphics2D g) {
+
+    final int alturaMenu = Hud.espacoHud + Mapa.ALTURA;
+    final int larguraMenu = Mapa.LARGURA;
+
         g.drawImage(imagem,0,0, larguraMenu,alturaMenu, null);
         //Titulo do menu inicial
         g.setStroke(new BasicStroke(5));
@@ -42,7 +44,6 @@ public class MenuInicial {
         //Menu de inicio
         int tamanhoOpcoes = 320;
 
-
         g.setColor(new Color(35, 187, 187, 215));
         g.fillRect((larguraMenu / 2) - (tamanhoOpcoes / 2),
                 (alturaMenu / 2) - (tamanhoOpcoes / 2),
@@ -51,6 +52,8 @@ public class MenuInicial {
         g.drawRect((larguraMenu / 2) - (tamanhoOpcoes / 2),
                 (alturaMenu / 2) - (tamanhoOpcoes / 2),
                     tamanhoOpcoes, tamanhoOpcoes);
+
+
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Arial", Font.BOLD, 20));
         g.drawString("COMEÇAR", larguraMenu / 2 - 50, alturaMenu / 2);
