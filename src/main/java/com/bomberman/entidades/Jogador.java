@@ -3,7 +3,6 @@ package com.bomberman.entidades;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +37,12 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     private int frameAtual = 0;
     private long ultimaTroca = 0;
 
-    private int vida = 1;
+
+    public static final int FRAMES_INVENCIVEL_APOS_DANO = 120;
+    private static final int FRAMES_POR_PISCADA = 6;
+
+    private int vida = 3;
+    private int framesInvencivel = 0;
     private int maxbombas = 2;
     private int bombasAtivadas = 0;
     private double alcanceBomba = 1; 
@@ -99,6 +103,9 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
     @Override
     public void desenhar(Graphics2D g) {
+        if (isInvencivel() && (framesInvencivel / FRAMES_POR_PISCADA) % 2 == 1) {
+            return;
+        }
         BufferedImage[] frames = animacoes.get(direcaoAtual);
 
         if (frames != null && frames.length > 0) {
@@ -120,6 +127,10 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
     @Override
     public void atualizar() {
+        if (framesInvencivel > 0) {
+            framesInvencivel--;
+        }
+
         long agora = System.currentTimeMillis();
 
         if (!direcaoAtual.equals("idle") && agora - ultimaTroca > 120) {
@@ -165,6 +176,21 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         if (bombasAtivadas > 0) {
             bombasAtivadas--;
         }
+    }
+  
+    public boolean levarDano() {
+        if (isInvencivel() || vida <= 0) {
+            return false;
+        }
+        vida--;
+        framesInvencivel = FRAMES_INVENCIVEL_APOS_DANO;
+        return true;
+    }
+
+    public boolean isInvencivel() { return framesInvencivel > 0; }
+
+    public void ganharPontos(int quantidade) {
+        pontos += quantidade;
     }
 
     public int getVida() { return vida; }
