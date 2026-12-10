@@ -116,4 +116,17 @@ public class Explosao extends ObjetoJogo {
     public boolean atinge(int linha, int coluna) {
         return celulasAtingidas.contains(new Point(coluna, linha));
     }
+
+    /**
+     * Diz se o fogo desta explosão pega o alvo (jogador, inimigo...).
+      O alvo está no fogo quando a célula do cnetro dele está pegando fogo.
+     
+     * A conta "pixel -> célula" é a mesma de Jogador.getLinha()/getColuna()
+     * (que decide onde a bomba cai): se mudar lá, tem que mudar aqui também.
+     */
+    public boolean atinge(ObjetoJogo alvo) {
+        int colunaAlvo = (int) (alvo.getX() + alvo.getLargura() / 2.0) / Bloco.TAMANHO;
+        int linhaAlvo = (int) ((alvo.getY() - Hud.espacoHud) + alvo.getAltura() / 2.0) / Bloco.TAMANHO;
+        return atinge(linhaAlvo, colunaAlvo);
+    }
 }
