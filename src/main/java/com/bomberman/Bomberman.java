@@ -11,15 +11,12 @@ import java.util.Map;
 
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
-import com.bomberman.base.ObjetoJogo;
-import com.bomberman.entidades.Bomba;
-import com.bomberman.entidades.Explosao;
-import com.bomberman.entidades.Inimigo;
-import com.bomberman.entidades.Jogador;
+import com.bomberman.entidades.*;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
 import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
+import com.bomberman.telas.Pausa;
 
 public class Bomberman extends Jogo {
 
@@ -30,8 +27,11 @@ public class Bomberman extends Jogo {
         // mas o fogo já sabe derrotá-los
         List<Inimigo> inimigos = new ArrayList<>();
         int ticks,timeSeg, timeMin;
+        boolean escTelaAnterior;
         private Mapa mapa;
         private Hud hud;
+        private Pausa pausa;
+
         private Jogador jogador;
         private Estado estado;
         private MenuInicial menu;
@@ -49,8 +49,9 @@ public class Bomberman extends Jogo {
         super.inicializar(altura, largura);
 
     mapa = new Mapa();
-    jogador = new Jogador(40, 40, 5, 5, 40, 40);
+    jogador = new Jogador(Bloco.TAMANHO, Bloco.TAMANHO, 5, 5, Bloco.TAMANHO, Bloco.TAMANHO);
     hud = new Hud();
+    pausa = new Pausa();
     menu = new MenuInicial();
 
     estado = Estado.MENU;
@@ -66,8 +67,13 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
     }
 
+
     @Override
     public void atualizar() {
+
+        boolean esc = teclasPressionadas.get(KeyEvent.VK_ESCAPE);
+        boolean escJaPressionado = esc && !escTelaAnterior;
+        escTelaAnterior = esc;
         switch (estado) {
             case EMJOGO -> {
                 ticks++;
@@ -79,45 +85,66 @@ public class Bomberman extends Jogo {
                 }
                     atualizarExplosoes();
                     atualizarBombas();
-                    verificarDanoDasExplosoes();
-                if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
+                if (escJaPressionado) {
                     estado = Estado.PAUSA;
                 }
+                if (jogador.getVida() < 0) {
+                    estado = Estado.GAMEOVER;
+                }
             }
+
             case MENU -> {
                 if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
                     estado = Estado.EMJOGO;
                 }
+
+
             }
             case PAUSA -> {
-                    if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
-                        estado = Estado.EMJOGO;
-                    }
+                if (escJaPressionado) {
+                    estado = Estado.EMJOGO;
+                }
             }
         }
     }
 
-
     @Override
     public void desenhar(Graphics2D g) {
-        if (estado == Estado.EMJOGO) {
-            g.setColor(Color.BLACK);
-            g.fillRect(0, 0, getLargura(), getAltura());
-            mapa.desenhar(g);
+        switch (estado) {
+            case EMJOGO -> {
+                g.setColor(Color.BLACK);
+                g.fillRect(0, 0, getLargura(), getAltura());
+                mapa.desenhar(g);
 
-            for (Explosao explosao : explosoes) {
-                explosao.desenhar(g);
+                for (Explosao explosao : explosoes) {
+                    explosao.desenhar(g);
+                }
+                for (Bomba bomba : bomba) {
+                    bomba.desenhar(g);
+                }
+                jogador.desenhar(g);
+                hud.deseharEstatisticas(g, ticks, jogador);
             }
-            for (Bomba bomba : bomba) {
-                bomba.desenhar(g);
+            case MENU -> menu.desenharInicial(g);
+
+            case GAMEOVER -> System.out.println("Perdeu");
+
+            case PAUSA -> {
+                g.setColor(Color.BLACK);
+                g.fillRect(0, 0, getLargura(), getAltura());
+                mapa.desenhar(g);
+
+                for (Explosao explosao : explosoes) {
+                    explosao.desenhar(g);
+                }
+                for (Bomba bomba : bomba) {
+                    bomba.desenhar(g);
+                }
+                jogador.desenhar(g);
+                hud.deseharEstatisticas(g, ticks, jogador);
+
+                pausa.desenharPausa(g);
             }
-            for (Inimigo inimigo : inimigos) {
-                inimigo.desenhar(g);
-            }
-            jogador.desenhar(g);
-            hud.deseharEstatisticas(g, ticks, jogador);
-        } else if (estado == Estado.MENU) {
-            menu.desenharInicial(g);
         }
     }
 
