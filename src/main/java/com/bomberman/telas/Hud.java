@@ -1,10 +1,13 @@
 package com.bomberman.telas;
 
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+
 import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Mapa;
-
-import java.awt.*;
-import java.awt.image.BufferedImage;
 
 public class Hud {
 
