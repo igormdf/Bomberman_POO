@@ -1,30 +1,29 @@
 package com.bomberman.entidades;
 
 import java.awt.Graphics2D;
-import java.awt.Point;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.imageio.ImageIO;
 
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.mapa.Bloco;
-import com.bomberman.telas.Hud;
+
 
 public class Bomba extends ObjetoJogo {
 
     private static final BufferedImage[] QUADROS = carregarQuadros("/imagens/bomba_spritesheet.png");
     private static final int ticksPavio = 180;     
-    private static final int ticksExplosao = 36;  
 
     private final int linha;
     private final int coluna;
     private final int alcance;
 
+    // numera as bombas na ordem em que foram colocadas (usado para desenhar
+    // as explosões sobrepostas sempre na mesma ordem)
+    private static int proximaOrdem = 0;
+    private final int ordem = proximaOrdem++;
+
     private int ticks = 0;
-    private boolean explosaoTratada = false;
-    private List<Point> celulasFogo = new ArrayList<>();
 
     public Bomba(int linha, int coluna, int alcance) {
         super(coluna * Bloco.TAMANHO, linha * Bloco.TAMANHO, 0, 0, Bloco.TAMANHO, Bloco.TAMANHO);
@@ -39,45 +38,38 @@ public class Bomba extends ObjetoJogo {
     }
 
     public boolean explodiu()  { return ticks >= ticksPavio; }
-    public boolean terminou()  { return ticks >= ticksPavio + ticksExplosao; }
 
-    public void detonar() {
+
+    public int framesDesdeQueExplodiu() { return Math.max(0, ticks - ticksPavio); }
+
+    public void detonarAgora() {
         if (!explodiu()) {
             ticks = ticksPavio;
         }
     }
 
     private int quadroAtual() {
-        if (!explodiu()) {
-            return ticks * 11 / ticksPavio;                 
-        }
-        int t = Math.min(ticks - ticksPavio, ticksExplosao - 1);
-        return 11 + t * 6 / ticksExplosao;           
+        return Math.min(ticks, ticksPavio - 1) * 11 / ticksPavio;
     }
 
     @Override
     public void desenhar(Graphics2D g) {
-        if (QUADROS == null || terminou()) return;
-        BufferedImage quadro = QUADROS[quadroAtual()];
+        if (QUADROS == null || explodiu()) return;
+        g.drawImage(QUADROS[quadroAtual()], (int) getX(), (int) getY(), getLargura(), getAltura(), null);
+    }
 
-        if (!explodiu() || celulasFogo.isEmpty()) {
-            g.drawImage(quadro, (int) getX(), (int) getY(), getLargura(), getAltura(), null);
-            return;
+   
+    static BufferedImage quadro(int indice) {
+        if (QUADROS == null || indice < 0 || indice >= QUADROS.length) {
+            return null;
         }
-        for (Point c : celulasFogo) {
-            g.drawImage(quadro, c.x * Bloco.TAMANHO, (c.y * Bloco.TAMANHO) + Hud.espacoHud, Bloco.TAMANHO, Bloco.TAMANHO, null);
-        }
+        return QUADROS[indice];
     }
 
     public int getLinha() { return linha; }
     public int getColuna() { return coluna; }
     public int getAlcance() { return alcance; }
-
-    public boolean isExplosaoTratada() { return explosaoTratada; }
-    public void setExplosaoTratada(boolean explosaoTratada) { this.explosaoTratada = explosaoTratada; }
-
-    public List<Point> getCelulasFogo() { return celulasFogo; }
-    public void setCelulasFogo(List<Point> celulasFogo) { this.celulasFogo = celulasFogo; }
+    public int getOrdem() { return ordem; }
 
     private static BufferedImage[] carregarQuadros(String caminho) {
         try {

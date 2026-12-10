@@ -1,6 +1,7 @@
 package com.bomberman;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import java.util.Map;
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.entidades.Bomba;
+import com.bomberman.entidades.Explosao;
 import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
@@ -21,6 +23,7 @@ public class Bomberman extends Jogo {
 
         private Map<Integer, Boolean> teclasPressionadas;
         List<Bomba> bomba = new ArrayList<>();
+        List<Explosao> explosoes = new ArrayList<>();
         int ticks,timeSeg, timeMin;
         private Mapa mapa;
         private Hud hud;
@@ -66,6 +69,7 @@ public class Bomberman extends Jogo {
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
+                    atualizarExplosoes();
                     atualizarBombas();
                 if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
                     estado = Estado.PAUSA;
@@ -92,6 +96,9 @@ public class Bomberman extends Jogo {
             g.fillRect(0, 0, getLargura(), getAltura());
             mapa.desenhar(g);
 
+            for (Explosao explosao : explosoes) {
+                explosao.desenhar(g);
+            }
             for (Bomba bomba : bomba) {
                 bomba.desenhar(g);
             }
@@ -112,15 +119,38 @@ public class Bomberman extends Jogo {
         bomba.add(jogador.colocarBomba());
     }
 
+    // também conta o centro de uma explosão ainda visível: enquanto o fogo
+    // da bomba está na tela, não dá para colocar outra bomba no mesmo lugar
     private boolean existeBombaEm(int linha, int coluna) {
         for (Bomba b : bomba) {
             if (b.getLinha() == linha && b.getColuna() == coluna) {
                 return true;
             }
         }
+        for (Explosao e : explosoes) {
+            if (e.getLinha() == linha && e.getColuna() == coluna) {
+                return true;
+            }
+        }
         return false;
     }
 
+    // conta o tempo de cada explosão e remove as que já sumiram; só então
+    // o jogador recebe a bomba de volta para usar de novo
+    private void atualizarExplosoes() {
+        Iterator<Explosao> it = explosoes.iterator();
+        while (it.hasNext()) {
+            Explosao e = it.next();
+            e.atualizar();
+            if (e.terminou()) {
+                it.remove();
+                jogador.bombaTerminou();
+            }
+        }
+    }
+
+    // queima o pavio das bombas; a que explode sai da lista e vira uma Explosao
+    // (que destrói blocos e detona as bombas atingidas, em cadeia)
     private void atualizarBombas() {
         Iterator<Bomba> it = bomba.iterator();
         while (it.hasNext()) {
@@ -128,29 +158,21 @@ public class Bomberman extends Jogo {
 
             b.atualizar();
 
-            if (b.explodiu() && !b.isExplosaoTratada()) {
-                b.setExplosaoTratada(true);
-                List<Point> fogo = mapa.explodir(b.getLinha(), b.getColuna(), b.getAlcance());
-                b.setCelulasFogo(fogo);
-                detonarBombasAtingidas(fogo);
-
-            }
-
-
-
-            if (b.terminou()) {
+            if (b.explodiu()) {
+                adicionarExplosao(new Explosao(b, mapa, bomba));
                 it.remove();
-                jogador.bombaTerminou();
             }
         }
     }
 
-    private void detonarBombasAtingidas(List<Point> fogo) {
-        for (Bomba outra : bomba) {
-            if (fogo.contains(new Point(outra.getColuna(), outra.getLinha()))) {
-                outra.detonar();
-            }
+    // mantém as explosões na ordem em que as bombas foram colocadas, para o
+    // fogo sobreposto de duas bombas ser desenhado sempre do mesmo jeito
+    private void adicionarExplosao(Explosao nova) {
+        int i = explosoes.size();
+        while (i > 0 && explosoes.get(i - 1).getOrdem() > nova.getOrdem()) {
+            i--;
         }
+        explosoes.add(i, nova);
     }
     @Override
     public void teclaPressionada(KeyEvent e) {
