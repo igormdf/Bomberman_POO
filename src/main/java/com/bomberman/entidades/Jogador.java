@@ -41,7 +41,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     public static final int FRAMES_INVENCIVEL_APOS_DANO = 120;
     private static final int FRAMES_POR_PISCADA = 6;
 
-    private int vida = 3;
+    private int vida = 1;
     private int framesInvencivel = 0;
     private int maxbombas = 2;
     private int bombasAtivadas = 0;
@@ -106,6 +106,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
         if (isInvencivel() && (framesInvencivel / FRAMES_POR_PISCADA) % 2 == 1) {
             return;
         }
+
         BufferedImage[] frames = animacoes.get(direcaoAtual);
 
         if (frames != null && frames.length > 0) {

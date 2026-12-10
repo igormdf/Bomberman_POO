@@ -9,14 +9,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import com.bomberman.base.Estado;
-import com.bomberman.base.Jogo;
+import com.bomberman.base.*;
 import com.bomberman.entidades.*;
-import com.bomberman.mapa.Bloco;
-import com.bomberman.mapa.Mapa;
-import com.bomberman.telas.Hud;
-import com.bomberman.telas.MenuInicial;
-import com.bomberman.telas.Pausa;
+import com.bomberman.mapa.*;
+import com.bomberman.telas.*;
 
 public class Bomberman extends Jogo {
 
@@ -31,6 +27,7 @@ public class Bomberman extends Jogo {
         private Mapa mapa;
         private Hud hud;
         private Pausa pausa;
+        private GameOver gameOver;
 
         private Jogador jogador;
         private Estado estado;
@@ -53,6 +50,7 @@ public class Bomberman extends Jogo {
     hud = new Hud();
     pausa = new Pausa();
     menu = new MenuInicial();
+    gameOver = new GameOver();
 
     estado = Estado.MENU;
 
@@ -77,7 +75,6 @@ public class Bomberman extends Jogo {
         switch (estado) {
             case EMJOGO -> {
                 ticks++;
-
                 movimentarJogador();
                 jogador.atualizar();
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
@@ -85,10 +82,12 @@ public class Bomberman extends Jogo {
                 }
                     atualizarExplosoes();
                     atualizarBombas();
+                    verificarDanoDasExplosoes();
+
                 if (escJaPressionado) {
                     estado = Estado.PAUSA;
                 }
-                if (jogador.getVida() < 0) {
+                if (jogador.getVida() <= 0) {
                     estado = Estado.GAMEOVER;
                 }
             }
@@ -127,7 +126,7 @@ public class Bomberman extends Jogo {
             }
             case MENU -> menu.desenharInicial(g);
 
-            case GAMEOVER -> System.out.println("Perdeu");
+            case GAMEOVER -> gameOver.desenhar(g);
 
             case PAUSA -> {
                 g.setColor(Color.BLACK);
