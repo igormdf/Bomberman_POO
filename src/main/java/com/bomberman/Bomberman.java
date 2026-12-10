@@ -8,30 +8,42 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.entidades.Bomba;
 import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
 import com.bomberman.telas.Hud;
+import com.bomberman.telas.MenuInicial;
 
 public class Bomberman extends Jogo {
 
         private Map<Integer, Boolean> teclasPressionadas;
         List<Bomba> bomba = new ArrayList<>();
         int ticks,timeSeg, timeMin;
+        private Mapa mapa;
+        private Hud hud;
+        private Jogador jogador;
+        private Estado estado;
+        private MenuInicial menu;
 
         // quanto o jogador pode estar desalinhado de um corredor e ainda
         // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
         private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
 
-    Mapa mapa = new Mapa();
-    Jogador jogador = new Jogador(40, 40, 5, 5, 40, 40);
-    Hud hud = new Hud();
 
     @Override
     public void inicializar(int altura, int largura) {
         super.inicializar(altura, largura);
+
+    mapa = new Mapa();
+    jogador = new Jogador(40, 40, 5, 5, 40, 40);
+    hud = new Hud();
+    menu = new MenuInicial();
+
+    estado = Estado.MENU;
+
         teclasPressionadas = new HashMap<>();
 
         teclasPressionadas.put(KeyEvent.VK_W, false);
@@ -39,19 +51,55 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_A, false);
         teclasPressionadas.put(KeyEvent.VK_D, false);
         teclasPressionadas.put(KeyEvent.VK_SPACE, false);
+        teclasPressionadas.put(KeyEvent.VK_ENTER, false);
+        teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
     }
 
     @Override
     public void atualizar() {
-        ticks++;
+        switch (estado) {
+            case EMJOGO -> {
+                ticks++;
 
-        movimentarJogador();
-        jogador.atualizar();
-        if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
-            tentarColocarBomba();
+                movimentarJogador();
+                jogador.atualizar();
+                if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
+                    tentarColocarBomba();
+                }
+                    atualizarBombas();
+                if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
+                    estado = Estado.PAUSA;
+                }
+            }
+            case MENU -> {
+                if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
+                    estado = Estado.EMJOGO;
+                }
+            }
+            case PAUSA -> {
+                    if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
+                        estado = Estado.EMJOGO;
+                    }
+            }
         }
+    }
 
-        atualizarBombas();
+
+    @Override
+    public void desenhar(Graphics2D g) {
+        if (estado == Estado.EMJOGO) {
+            g.setColor(Color.BLACK);
+            g.fillRect(0, 0, getLargura(), getAltura());
+            mapa.desenhar(g);
+
+            for (Bomba bomba : bomba) {
+                bomba.desenhar(g);
+            }
+            jogador.desenhar(g);
+            hud.deseharEstatisticas(g, ticks, jogador);
+        } else if (estado == Estado.MENU) {
+            menu.desenharInicial(g);
+        }
     }
 
     private void tentarColocarBomba() {
@@ -88,7 +136,7 @@ public class Bomberman extends Jogo {
 
             }
 
-          
+
 
             if (b.terminou()) {
                 it.remove();
@@ -104,20 +152,6 @@ public class Bomberman extends Jogo {
             }
         }
     }
-
-    @Override
-    public void desenhar(Graphics2D g) {
-        g.setColor(Color.BLACK);
-        g.fillRect(0, 0, getLargura(), getAltura());
-        mapa.desenhar(g);
-
-        for (Bomba bomba : bomba) {
-            bomba.desenhar(g);
-        }
-        jogador.desenhar(g);
-        hud.deseharEstatisticas(g, ticks, jogador);
-    }
-
     @Override
     public void teclaPressionada(KeyEvent e) {
         teclasPressionadas.put(e.getKeyCode(), true);
