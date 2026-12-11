@@ -169,6 +169,12 @@ public class Bomberman extends Jogo {
                     estado = Estado.EMJOGO;
                 }
             }
+            case GAMEOVER -> {
+                if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
+                    hud.resetTempo();
+                    estado = Estado.MENU;
+                }
+            }
         }
     }
 
@@ -194,9 +200,7 @@ public class Bomberman extends Jogo {
 
             case GAMEOVER -> {
                 gameOver.desenhar(g);
-                if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
-                    estado = Estado.MENU;
-                }
+
             }
 
             case PAUSA -> {
@@ -435,7 +439,7 @@ public class Bomberman extends Jogo {
     }
 
     private void gerarPowerUps() {
-        final double PROB_POWERUP = 0.07;
+        final double PROB_POWERUP = 0.08;
         final int SOBRA = Bloco.TAMANHO -  Item.TAMANHO;
         Random random = new Random();
         Random randomTipo = new Random();
@@ -447,7 +451,7 @@ public class Bomberman extends Jogo {
                 if (b instanceof BlocoDestrutivel
                         && b != null
                         && random.nextDouble() < PROB_POWERUP) {
-                    switch (randomTipo.nextInt(0,3)) {
+                    switch (randomTipo.nextInt(4)) {
                         case 0 -> {
                             Item  item = new MaisAlcance(b.getX() + SOBRA / 2,
                                     (b.getY() + SOBRA / 2) - Hud.espacoHud,

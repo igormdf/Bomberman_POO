@@ -68,4 +68,8 @@ public class Hud {
             return true;
         } return false;
     }
+    public void resetTempo() {
+        segundos = 59;
+        minutos = 4;
+    }
 }
