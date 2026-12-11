@@ -33,6 +33,8 @@ public class Bomberman extends Jogo {
         private Estado estado;
         private MenuInicial menu;
 
+        private Sons musica;
+
         // quanto o jogador pode estar desalinhado de um corredor e ainda
         // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
         private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
@@ -51,6 +53,8 @@ public class Bomberman extends Jogo {
     pausa = new Pausa();
     menu = new MenuInicial();
     gameOver = new GameOver();
+    musica = new Sons();
+
 
     estado = Estado.MENU;
 
@@ -63,7 +67,9 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_SPACE, false);
         teclasPressionadas.put(KeyEvent.VK_ENTER, false);
         teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
+
     }
+
 
 
     @Override
@@ -75,6 +81,11 @@ public class Bomberman extends Jogo {
         switch (estado) {
             case EMJOGO -> {
                 ticks++;
+                if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAFASE1) {
+                    musica.setSom(Sons.SelecionarSom.MUSICAFASE1);
+                    musica.tocarTrilha();
+                }
+
                 movimentarJogador();
                 jogador.atualizar();
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
@@ -93,6 +104,11 @@ public class Bomberman extends Jogo {
             }
 
             case MENU -> {
+                if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAMENU) {
+                    musica.setSom(Sons.SelecionarSom.MUSICAMENU);
+                    musica.tocarTrilha();
+                }
+
                 if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
                     estado = Estado.EMJOGO;
                 }
@@ -198,6 +214,7 @@ public class Bomberman extends Jogo {
 
             if (b.explodiu()) {
                 adicionarExplosao(new Explosao(b, mapa, bomba));
+
                 it.remove();
             }
         }

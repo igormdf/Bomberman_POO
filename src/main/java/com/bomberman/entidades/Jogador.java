@@ -12,6 +12,7 @@ import javax.imageio.ImageIO;
 import com.bomberman.base.Atualizavel;
 import com.bomberman.base.Hitbox;
 import com.bomberman.base.ObjetoJogo;
+import com.bomberman.base.Sons;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
 import com.bomberman.telas.Hud;
@@ -41,7 +42,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     public static final int FRAMES_INVENCIVEL_APOS_DANO = 120;
     private static final int FRAMES_POR_PISCADA = 6;
 
-    private int vida = 1;
+    private int vida = 3;
     private int framesInvencivel = 0;
     private int maxbombas = 2;
     private int bombasAtivadas = 0;
@@ -168,7 +169,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     }
 
     public Bomba colocarBomba() {
-        bombasAtivadas++; 
+        bombasAtivadas++;
         return new Bomba(getLinha(), getColuna(), (int) alcanceBomba);
     }
 
