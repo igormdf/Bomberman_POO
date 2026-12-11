@@ -165,7 +165,6 @@ public class InimigoChefao extends Inimigo {
         }
 
         this.direcaoAtual = NAO_COLIDE;
-        super.atualizar();
     }
 
     @Override
