@@ -1,12 +1,16 @@
 package com.bomberman.entidades;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
-public class MaisBombas extends Item{
+import javax.imageio.ImageIO;
+
+
+public class MaisBombas extends ItemTemporizado {
     private BufferedImage imagem;
+    private final int bombasExtras = 1;
+
     public MaisBombas(double x, double y, int largura, int altura) {
         super(x, y, Item.TAMANHO, Item.TAMANHO);
         carregarSprite();
@@ -25,8 +29,13 @@ public class MaisBombas extends Item{
         }
     }
 
-    public void ativarPowerUp(Jogador jogador) {
-        jogador.setMaxbombas(jogador.getMaxbombas() + 1);
+    @Override
+    protected void aplicarEfeito(Jogador jogador) {
+        jogador.setMaxbombas(jogador.getMaxbombas() + bombasExtras);
     }
 
+    @Override
+    protected void removerEfeito(Jogador jogador) {
+        jogador.setMaxbombas(jogador.getMaxbombas() - bombasExtras);
+    }
 }

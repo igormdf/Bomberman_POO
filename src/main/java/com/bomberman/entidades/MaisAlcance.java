@@ -1,12 +1,16 @@
 package com.bomberman.entidades;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
-public class MaisAlcance extends Item{
+import javax.imageio.ImageIO;
+
+
+public class MaisAlcance extends ItemTemporizado {
     private BufferedImage imagem;
+    private final int alcance = 1;    
+
     public MaisAlcance(double x, double y, int largura, int altura) {
         super(x, y, Item.TAMANHO, Item.TAMANHO);
         carregarSprite();
@@ -25,8 +29,13 @@ public class MaisAlcance extends Item{
         }
     }
 
-    public void ativarPowerUp(Jogador jogador) {
-        jogador.setAlcanceBomba(jogador.getAlcanceBomba() + 1);
+    @Override
+    protected void aplicarEfeito(Jogador jogador) {
+        jogador.setAlcanceBomba(jogador.getAlcanceBomba() + alcance);
     }
 
+    @Override
+    protected void removerEfeito(Jogador jogador) {
+        jogador.setAlcanceBomba(jogador.getAlcanceBomba() - alcance);
+    }
 }

@@ -32,6 +32,13 @@ public class Bomba extends ObjetoJogo {
         this.alcance = jogador.getAlcanceBomba();
     }
 
+    public Bomba(int linha, int coluna, int alcance) {
+    super(coluna * Bloco.TAMANHO, linha * Bloco.TAMANHO, 0, 0, Bloco.TAMANHO, Bloco.TAMANHO);
+    this.linha = linha;
+    this.coluna = coluna;
+    this.alcance = alcance;
+}
+
     @Override
     public void atualizar() {
         ticks++;
