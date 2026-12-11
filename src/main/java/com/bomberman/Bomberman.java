@@ -1,5 +1,6 @@
 package com.bomberman;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 import java.util.*;
@@ -32,7 +33,6 @@ public class Bomberman extends Jogo {
     private Estado estado;
     private MenuInicial menu;
     private InimigoPerseguidor inimigoPerseguidor;
-    private InimigoChefao inimigoChefao;
     private GameOver gameOver;
     private Pausa pausa;
 
@@ -65,35 +65,19 @@ public class Bomberman extends Jogo {
                 fase.jogador().linha() * Bloco.TAMANHO,
                 5, 5, 40, 40);
 
-        bomba.clear();
-        explosoes.clear();
-        itens.clear();
-        inimigos.clear();
-
-        for (Fase.InimigoFase dados : fase.inimigos()) {
-            Inimigo inimigo = criarInimigo(dados);
-            if (inimigo != null) {
-                inimigos.add(inimigo);
+        for (Fase.InimigoFase i : fase.inimigos()) {
+            if ("perseguidor".equals(i.tipo())) {
+                inimigoPerseguidor = new InimigoPerseguidor(
+                        i.coluna() * Bloco.TAMANHO, i.linha() * Bloco.TAMANHO, 5, 5, 40, 40);
             }
         }
 
+        bomba.clear();
+        explosoes.clear();
+        inimigos.clear();
+        itens.clear();
+
         gerarPowerUps();
-    }
-
-    private Inimigo criarInimigo(Fase.InimigoFase dados) {
-        double x = dados.coluna() * Bloco.TAMANHO;
-        double y = dados.linha() * Bloco.TAMANHO;
-
-        if (dados.tipo().equals("perseguidor")) {
-            return new InimigoPerseguidor(x, y, -5, 5, 40, 40);
-        }
-        if (dados.tipo().equals("aleatorio")) {
-            return new InimigoAleatorio(x, y, 5, 5, 40, 40);
-        }
-        if (dados.tipo().equals("chefao")) {
-            return new InimigoChefao(x, y, 0, 0, Bloco.TAMANHO * 3, Bloco.TAMANHO * 3);
-        }
-        return null;
     }
 
 
@@ -151,11 +135,6 @@ public class Bomberman extends Jogo {
                 }
                 atualizarExplosoes();
                 atualizarBombas();
-
-                for (Inimigo inimigo : inimigos) {
-                    inimigo.atualizar();
-                }
-
                 verificarDanoDasExplosoes();
                 coletarItem();
 
@@ -203,7 +182,6 @@ public class Bomberman extends Jogo {
     @Override
     public void desenhar(Graphics2D g) {
 
-
         switch (estado) {
             case EMJOGO -> {
                 mapa.desenhar(g);
@@ -216,13 +194,6 @@ public class Bomberman extends Jogo {
                     bomba.desenhar(g);
                 }
                 jogador.desenhar(g);
-
-                //desenhar inimigos aq
-                for (Inimigo inimigo : inimigos) {
-                    inimigo.desenhar(g);
-                }
-
-
                 hud.deseharEstatisticas(g, ticks, jogador);
             }
             case MENU -> menu.desenharInicial(g);
@@ -338,25 +309,14 @@ public class Bomberman extends Jogo {
         if (explosoes.isEmpty()) {
             return;
         }
-
         if (estaNoFogo(jogador)) {
             jogador.levarDano();
         }
-
         Iterator<Inimigo> it = inimigos.iterator();
         while (it.hasNext()) {
             Inimigo inimigo = it.next();
-
             if (estaNoFogo(inimigo)) {
-                if (inimigo instanceof InimigoChefao) {
-                    InimigoChefao chefao = (InimigoChefao) inimigo;
-                    chefao.receberDano();
-                    if (chefao.getVida() > 0) {
-                        continue;
-                    }
-                }
-
-                it.remove();
+                it.remove();    // saiu da lista = derrotado uma vez só
                 jogador.ganharPontos(PONTOS_POR_INIMIGO);
             }
         }

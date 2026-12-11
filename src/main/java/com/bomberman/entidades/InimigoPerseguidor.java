@@ -142,4 +142,8 @@ public class InimigoPerseguidor extends Inimigo {
         g.drawImage(img, x, y, largura, altura, null);
     }
 
+    @Override
+    public void atualizar() {
+
+    }
 }
