@@ -32,6 +32,10 @@ public class Hud {
                 segundos = 59;
             }
         }
+        //Fundo do Hud
+        g.setColor(new Color(0x0D1A23));
+        g.fillRect(0, 0, Mapa.LARGURA, Hud.espacoHud);
+
         //Fonte
         g.setFont(new Font("Arial", Font.BOLD, 15));
 
@@ -58,5 +62,14 @@ public class Hud {
         g.setColor(Color.BLACK);
         g.setStroke(new BasicStroke(10));
         g.drawRect(0, Hud.espacoHud + 3, Mapa.LARGURA - 5, Mapa.ALTURA - 5);
+    }
+    public boolean tempoEsgotado() {
+        if (minutos <= 0 && segundos <= 0) {
+            return true;
+        } return false;
+    }
+    public void resetTempo() {
+        segundos = 59;
+        minutos = 4;
     }
 }

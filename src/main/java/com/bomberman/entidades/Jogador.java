@@ -46,7 +46,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     private int framesInvencivel = 0;
     private int maxbombas = 2;
     private int bombasAtivadas = 0;
-    private double alcanceBomba = 1; 
+    private int alcanceBomba = 1;
     private int pontos;
 
     public Jogador(double x, double y, double velX, double velY, int largura, int altura) {
@@ -170,7 +170,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
     public Bomba colocarBomba() {
         bombasAtivadas++;
-        return new Bomba(getLinha(), getColuna(), (int) alcanceBomba);
+        return new Bomba(getLinha(), getColuna(), this);
     }
 
 
@@ -204,8 +204,8 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     public int getBombasAtivadas() { return bombasAtivadas; }
     public void setBombasAtivadas(int bombasAtivadas) { this.bombasAtivadas = bombasAtivadas; }
 
-    public double getAlcanceBomba() { return alcanceBomba; }
-    public void setAlcanceBomba(double alcanceBomba) { this.alcanceBomba = alcanceBomba; }
+    public int getAlcanceBomba() { return alcanceBomba; }
+    public void setAlcanceBomba(int alcanceBomba) { this.alcanceBomba = alcanceBomba; }
 
     public int getPontos() { return pontos; }
     public void setPontos(int pontos) { this.pontos = pontos; }
@@ -239,5 +239,17 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
     public BufferedImage getPerfil() {
             return perfil;
+    }
+
+    public boolean coleta(double xAfrente, double yAfrente, Item i) {
+        if (i != null
+                && xAfrente < i.getX() + i.getLargura()
+                && xAfrente + getLargura() > i.getX()
+                && yAfrente < i.getY() + i.getAltura()
+                && yAfrente + getAltura() > i.getY() ) {
+            return true;
+        }
+
+        return false;
     }
 }
