@@ -12,7 +12,7 @@ import com.bomberman.mapa.Bloco;
 public class Bomba extends ObjetoJogo {
 
     private static final BufferedImage[] QUADROS = carregarQuadros("/imagens/bomba_spritesheet.png");
-    private static final int ticksPavio = 120;
+    private static final int ticksPavio = 120;     
 
     private final int linha;
     private final int coluna;
@@ -46,6 +46,32 @@ public class Bomba extends ObjetoJogo {
         if (!explodiu()) {
             ticks = ticksPavio;
         }
+    }
+
+    /**
+     *  xAtual  posição atual (canto superior esquerdo) de quem está andando
+     *  yAtual  posição atual
+     *  xNovo   posição para onde quer ir
+     *  yNovo   posição para onde quer ir
+     *  largura tamanho de quem está andando
+     *  altura  tamanho de quem está andando
+     */
+    public boolean bloqueia(double xAtual, double yAtual, double xNovo, double yNovo,
+                            int largura, int altura) {
+        if (explodiu()) {
+            return false;
+        }
+        boolean estavaEmCima = sobrepoe(xAtual, yAtual, largura, altura);
+        boolean vaiFicarEmCima = sobrepoe(xNovo, yNovo, largura, altura);
+        return vaiFicarEmCima && !estavaEmCima;
+    }
+
+
+    private boolean sobrepoe(double x, double y, int largura, int altura) {
+        return x < getX() + getLargura()
+                && x + largura > getX()
+                && y < getY() + getAltura()
+                && y + altura > getY();
     }
 
     private int quadroAtual() {
