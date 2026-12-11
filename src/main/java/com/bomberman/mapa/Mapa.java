@@ -17,6 +17,7 @@ public class Mapa {
     public static final int LARGURA = COLUNAS * Bloco.TAMANHO;
     public static final int ALTURA = LINHAS * Bloco.TAMANHO;
     private static final double CHANCE_BLOCO_DESTRUTIVEL = 0.6;
+    private boolean centroLivre;
 
     private BufferedImage background;
     private final Bloco[][] blocos = new Bloco[LINHAS][COLUNAS];
@@ -31,34 +32,11 @@ public class Mapa {
     // mapa de uma fase: fundo e sprites dos blocos vêm do JSON,
     // os blocos continuam sendo gerados na hora por gerarBlocos()
     public Mapa(Fase fase) {
+        this.centroLivre = Boolean.TRUE.equals(fase.centroLivre());
         carregarBackground(fase.imagemFundo());
         BlocoFixo.trocarImagem(fase.blocoFixo());
         BlocoDestrutivel.trocarImagem(fase.blocoDestrutivel());
         gerarBlocos();
-        aplicarLadoDireito(fase);
-    }
-
-    // fases com fundo "dividido": da coluna divisória em diante, os blocos
-    // usam os sprites do lado direito (se o JSON informar); o esquerdo não muda
-    private void aplicarLadoDireito(Fase fase) {
-        if (fase.colunaDivisoria() == null) {
-            return;
-        }
-        BufferedImage fixoDireita = fase.blocoFixoDireita() != null
-                ? Bloco.carregarImagem(fase.blocoFixoDireita()) : null;
-        BufferedImage destrutivelDireita = fase.blocoDestrutivelDireita() != null
-                ? Bloco.carregarImagem(fase.blocoDestrutivelDireita()) : null;
-
-        for (int linha = 0; linha < LINHAS; linha++) {
-            for (int coluna = fase.colunaDivisoria(); coluna < COLUNAS; coluna++) {
-                Bloco bloco = blocos[linha][coluna];
-                if (bloco instanceof BlocoFixo fixo && fixoDireita != null) {
-                    fixo.setImagem(fixoDireita);
-                } else if (bloco instanceof BlocoDestrutivel dest && destrutivelDireita != null) {
-                    dest.setImagem(destrutivelDireita);
-                }
-            }
-        }
     }
 
     public void mapaDesenho() {
@@ -74,14 +52,18 @@ public class Mapa {
     }
 
     private void gerarBlocos() {
+        double chanceCaixa = centroLivre ? 0.15 : CHANCE_BLOCO_DESTRUTIVEL;
+
         for (int linha = 0; linha < LINHAS; linha++) {
             for (int coluna = 0; coluna < COLUNAS; coluna++) {
                 boolean borda = linha == 0 || coluna == 0 || linha == LINHAS - 1 || coluna == COLUNAS - 1;
-                boolean pilar = linha % 2 == 0 && coluna % 2 == 0;
+
+                boolean centro = centroLivre && Math.abs(linha - 7) <= 1 && Math.abs(coluna - 7) <= 1;
+                boolean pilar = linha % 2 == 0 && coluna % 2 == 0 && !centro;
 
                 if (borda || pilar) {
                     blocos[linha][coluna] = new BlocoFixo(linha, coluna);
-                } else if (!areaInicial(linha, coluna) && random.nextDouble() < CHANCE_BLOCO_DESTRUTIVEL) {
+                } else if (!centro && !areaInicial(linha, coluna) && random.nextDouble() < chanceCaixa) {
                     blocos[linha][coluna] = new BlocoDestrutivel(linha, coluna);
                 }
             }

@@ -1,13 +1,17 @@
 {
   "nome": "Fase 2",
-  "imagemFundo": "/imagens/mapaMesclado.jpeg",
+  "imagemFundo": "/imagens/mapaDark.jpeg",
   "blocoFixo": "/imagens/blocoFixo2.png",
   "blocoDestrutivel": "/imagens/blocoDestrutivelFase2.png",
-  "blocoFixoDireita": "/imagens/blocoFixo3.png",
-  "blocoDestrutivelDireita": "/imagens/blocoDestrutivelFase3.png",
-  "colunaDivisoria": 7,
-  "jogador": { "linha": 1, "coluna": 1 },
+  "jogador": {
+    "linha": 1,
+    "coluna": 1
+  },
   "inimigos": [
-    { "tipo": "perseguidor", "linha": 13, "coluna": 13 }
+    {
+      "tipo": "perseguidor",
+      "linha": 13,
+      "coluna": 13
+    }
   ]
 }
