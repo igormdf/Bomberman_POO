@@ -1,6 +1,7 @@
 package com.bomberman.mapa;
 
 import com.bomberman.base.ObjetoJogo;
+import com.bomberman.entidades.Item;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
@@ -14,6 +15,7 @@ public abstract class Bloco extends ObjetoJogo {
 
     private final int linha;
     private final int coluna;
+    private Item conteudo;
 
     public Bloco(int linha, int coluna) {
         super(coluna * TAMANHO, linha * TAMANHO, 0, 0, TAMANHO, TAMANHO);
@@ -32,6 +34,13 @@ public abstract class Bloco extends ObjetoJogo {
 
     public int getLinha() {
         return linha;
+    }
+
+    public Item getConteudo() {
+        return this.conteudo;
+    }
+    public void setConteudo() {
+
     }
 
     public int getColuna() {

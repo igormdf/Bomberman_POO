@@ -18,6 +18,8 @@ public class GameOver {
         g.fillRect(0, 0, largura, altura);
         g.setColor(Color.WHITE);
         g.setFont(new Font("Arial", Font.BOLD, 50));
-        g.drawString("VOCÊ MORREU!!",largura / 2 - 185, largura / 2  - 30);
+        g.drawString("VOCÊ MORREU!!",largura / 2 - 190, largura / 2  - 30);
+        g.setFont(new Font("Arial", Font.BOLD, 15));
+        g.drawString("(Pressione ENTER para tentar novamente)",largura / 2 - 160, altura / 2 + 80);
     }
 }
