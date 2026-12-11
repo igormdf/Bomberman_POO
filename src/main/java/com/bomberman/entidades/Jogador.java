@@ -54,7 +54,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     }
 
     private void carregarSprites() {
-        try (var arquivoJson = getClass().getResourceAsStream("/imagens/move.json")) {
+        try (var arquivoJson = getClass().getResourceAsStream("/persistencia/move.json")) {
 
             Map<String, List<FrameInfo>> animacoesJson = new ObjectMapper()
                     .readValue(arquivoJson, new TypeReference<>() {});
