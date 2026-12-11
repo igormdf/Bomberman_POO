@@ -12,7 +12,7 @@ import com.bomberman.mapa.Bloco;
 public class Bomba extends ObjetoJogo {
 
     private static final BufferedImage[] QUADROS = carregarQuadros("/imagens/bomba_spritesheet.png");
-    private static final int ticksPavio = 180;     
+    private static final int ticksPavio = 180;
 
     private final int linha;
     private final int coluna;
