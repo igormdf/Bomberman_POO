@@ -1,16 +1,34 @@
 package com.bomberman;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.base.Sons;
-import com.bomberman.entidades.*;
-import com.bomberman.mapa.*;
+import com.bomberman.entidades.Bomba;
+import com.bomberman.entidades.Explosao;
+import com.bomberman.entidades.Inimigo;
+import com.bomberman.entidades.InimigoPerseguidor;
+import com.bomberman.entidades.Item;
+import com.bomberman.entidades.Jogador;
+import com.bomberman.entidades.MaisAlcance;
+import com.bomberman.entidades.MaisBombas;
+import com.bomberman.entidades.MaisVelocidade;
+import com.bomberman.entidades.MaisVida;
+import com.bomberman.entidades.PowerUpTemporizado;
+import com.bomberman.mapa.Bloco;
+import com.bomberman.mapa.BlocoDestrutivel;
+import com.bomberman.mapa.CarregadorDeFase;
+import com.bomberman.mapa.Fase;
+import com.bomberman.mapa.Mapa;
 import com.bomberman.telas.GameOver;
 import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
@@ -48,6 +66,7 @@ public class Bomberman extends Jogo {
 
     // pontos que o jogador ganha ao derrotar um inimigo (qualquer tipo)
     private static final int PONTOS_POR_INIMIGO = 100;
+    List<PowerUpTemporizado> powerUpsAtivos = new ArrayList<>();
 
     // fase atual e quantidade de fases (arquivos fase1.json, fase2.json...)
     private int faseAtual = 1;
@@ -76,6 +95,8 @@ public class Bomberman extends Jogo {
         explosoes.clear();
         inimigos.clear();
         itens.clear();
+        // o jogador é recriado acima, então os efeitos antigos não valem mais
+        powerUpsAtivos.clear();
 
         gerarPowerUps();
     }
@@ -133,6 +154,7 @@ public class Bomberman extends Jogo {
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
+                atualizarPowerUps();
                 atualizarExplosoes();
                 atualizarBombas();
                 verificarDanoDasExplosoes();
@@ -237,8 +259,16 @@ public class Bomberman extends Jogo {
             boolean coberto = b instanceof BlocoDestrutivel;
 
             if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item)) {
-                item.ativarPowerUp(jogador);
-                it.remove();
+        item.ativarPowerUp(jogador);
+        if (item instanceof PowerUpTemporizado p) {
+            for (PowerUpTemporizado ativo : powerUpsAtivos) {
+                if (ativo.getClass() == item.getClass()) {
+                    ativo.reiniciarTempo();
+                }
+            }
+            powerUpsAtivos.add(p);
+        }
+        it.remove();                    
             }
         }
     }
@@ -252,6 +282,18 @@ public class Bomberman extends Jogo {
         }
         bomba.add(jogador.colocarBomba());
     }
+
+    private void atualizarPowerUps() {
+    Iterator<PowerUpTemporizado> it = powerUpsAtivos.iterator();
+    while (it.hasNext()) {
+        PowerUpTemporizado p = it.next();
+        p.atualizar();
+        if (p.acabou()) {
+            p.desativarPowerUp(jogador);
+            it.remove();
+        }
+    }
+}
 
     // também conta o centro de uma explosão ainda visível: enquanto o fogo
     // da bomba está na tela, não dá para colocar outra bomba no mesmo lugar
@@ -439,7 +481,7 @@ public class Bomberman extends Jogo {
     }
 
     private void gerarPowerUps() {
-        final double PROB_POWERUP = 0.08;
+        final double PROB_POWERUP = 0.8;
         final int SOBRA = Bloco.TAMANHO -  Item.TAMANHO;
         Random random = new Random();
         Random randomTipo = new Random();

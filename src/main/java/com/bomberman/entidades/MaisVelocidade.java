@@ -1,12 +1,16 @@
 package com.bomberman.entidades;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
-public class MaisVelocidade extends Item{
+import javax.imageio.ImageIO;
+
+
+public class MaisVelocidade extends ItemTemporizado {
     private BufferedImage imagem;
+    private final double velocidadeExtra = 1;
+
     public MaisVelocidade(double x, double y, int largura, int altura) {
         super(x, y, Item.TAMANHO, Item.TAMANHO);
         carregarSprite();
@@ -25,9 +29,15 @@ public class MaisVelocidade extends Item{
         }
     }
 
-    public void ativarPowerUp(Jogador jogador) {
-        jogador.setVelX(jogador.getVelX() + 1);
-        jogador.setVelY(jogador.getVelY() + 1);
+    @Override
+    protected void aplicarEfeito(Jogador jogador) {
+        jogador.setVelX(jogador.getVelX() + velocidadeExtra);
+        jogador.setVelY(jogador.getVelY() + velocidadeExtra);
     }
 
+    @Override
+    protected void removerEfeito(Jogador jogador) {
+        jogador.setVelX(jogador.getVelX() - velocidadeExtra);
+        jogador.setVelY(jogador.getVelY() - velocidadeExtra);
+    }
 }
