@@ -40,8 +40,6 @@ public class Bomberman extends Jogo {
     private Sons musica;
     private Sons somExplosao;
 
-    private int musicaAtual;
-
     // quanto o jogador pode estar desalinhado de um corredor e ainda
     // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
     private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
@@ -50,7 +48,7 @@ public class Bomberman extends Jogo {
     private static final int PONTOS_POR_INIMIGO = 100;
 
     // fase atual e quantidade de fases (arquivos fase1.json, fase2.json...)
-    private int faseAtual = 1;
+    public static int faseAtual = 1;
     private static final int TOTAL_FASES = 3;
     // TESTE: evita trocar de fase várias vezes enquanto a tecla N está segura
     private boolean teclaNJaTratada;
@@ -59,6 +57,7 @@ public class Bomberman extends Jogo {
     private void carregarFase(int numero) {
         Fase fase = new CarregadorDeFase().carregar(numero);
 
+        hud.resetTempo();
         mapa = new Mapa(fase);
         jogador = new Jogador(
                 fase.jogador().coluna() * Bloco.TAMANHO,
@@ -78,6 +77,7 @@ public class Bomberman extends Jogo {
         itens.clear();
 
         gerarPowerUps();
+        gerarPortal();
     }
 
 
@@ -85,13 +85,8 @@ public class Bomberman extends Jogo {
     public void inicializar(int altura, int largura) {
         super.inicializar(altura, largura);
 
+        carregarRecursos();
         carregarFase(faseAtual);
-        hud = new Hud();
-        pausa = new Pausa();
-        menu = new MenuInicial();
-        gameOver = new GameOver();
-        musica = new Sons();
-        somExplosao = new Sons();
 
         estado = Estado.MENU;
 
@@ -148,7 +143,6 @@ public class Bomberman extends Jogo {
                     estado = Estado.GAMEOVER;
                 }
             }
-
             case MENU -> {
                 if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAMENU) {
                     musica.setSom(Sons.SelecionarSom.MUSICAMENU);
@@ -160,8 +154,6 @@ public class Bomberman extends Jogo {
                     faseAtual = 1;
                     carregarFase(faseAtual);
                 }
-
-
             }
             case PAUSA -> {
                 musica.pausar();
@@ -178,12 +170,11 @@ public class Bomberman extends Jogo {
         }
     }
 
-
     @Override
     public void desenhar(Graphics2D g) {
 
         switch (estado) {
-            case EMJOGO -> {
+            case EMJOGO, PAUSA -> {
                 mapa.desenhar(g);
                 desenharItens(g);
 
@@ -195,28 +186,16 @@ public class Bomberman extends Jogo {
                 }
                 jogador.desenhar(g);
                 hud.deseharEstatisticas(g, ticks, jogador);
+
+                if (estado == Estado.PAUSA) {
+                    pausa.desenharPausa(g);
+                }
             }
             case MENU -> menu.desenharInicial(g);
 
             case GAMEOVER -> {
                 gameOver.desenhar(g);
 
-            }
-
-            case PAUSA -> {
-                mapa.desenhar(g);
-                desenharItens(g);
-
-                for (Explosao explosao : explosoes) {
-                    explosao.desenhar(g);
-                }
-                for (Bomba bomba : bomba) {
-                    bomba.desenhar(g);
-                }
-                jogador.desenhar(g);
-                hud.deseharEstatisticas(g, ticks, jogador);
-
-                pausa.desenharPausa(g);
             }
         }
     }
@@ -229,17 +208,26 @@ public class Bomberman extends Jogo {
             }
         }
     }
+
     public void coletarItem() {
+        boolean fasePassada = false;
         Iterator<Item> it = itens.iterator();
         while (it.hasNext()) {
             Item item = it.next();
             Bloco b = mapa.getBloco(item.getLinha(), item.getColuna());
             boolean coberto = b instanceof BlocoDestrutivel;
 
-            if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item)) {
+            if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && !(item instanceof Portal)) {
                 item.ativarPowerUp(jogador);
                 it.remove();
+            } else if(!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && item instanceof Portal) {
+                faseAtual = item.passarFase(faseAtual);
+                fasePassada = true;
+                it.remove();
             }
+        }
+        if (fasePassada) {
+            carregarFase(faseAtual);
         }
     }
 
@@ -439,7 +427,7 @@ public class Bomberman extends Jogo {
     }
 
     private void gerarPowerUps() {
-        final double PROB_POWERUP = 0.08;
+        final double PROB_POWERUP = 0.3;
         final int SOBRA = Bloco.TAMANHO -  Item.TAMANHO;
         Random random = new Random();
         Random randomTipo = new Random();
@@ -451,7 +439,8 @@ public class Bomberman extends Jogo {
                 if (b instanceof BlocoDestrutivel
                         && b != null
                         && random.nextDouble() < PROB_POWERUP) {
-                    switch (randomTipo.nextInt(4)) {
+                    int limiteProPortal = 4;
+                    switch (randomTipo.nextInt(limiteProPortal)) {
                         case 0 -> {
                             Item  item = new MaisAlcance(b.getX() + SOBRA / 2,
                                     (b.getY() + SOBRA / 2) - Hud.espacoHud,
@@ -484,5 +473,45 @@ public class Bomberman extends Jogo {
                 }
             }
         }
+    }
+
+    public void gerarPortal() {
+        List<int[]> possiveisLocais = new ArrayList<>();
+        Random random = new Random();
+        for (int l = 0; l < Mapa.LINHAS; l++) {
+            for (int c = 0; c < Mapa.COLUNAS; c++) {
+                if (mapa.getBloco(l,c) instanceof BlocoDestrutivel && !temPowerUp(l,c)) {
+                    possiveisLocais.add(new int[]{l,c});
+                }
+            }
+        }
+        if (possiveisLocais.isEmpty()) return;
+
+        int[] aleatorioSelecionado = possiveisLocais.get(random.nextInt(possiveisLocais.size()));
+        Bloco b = mapa.getBloco(aleatorioSelecionado[0],aleatorioSelecionado[1]);
+
+        Item portal = new Portal(b.getX(), b.getY() - Hud.espacoHud, 40, 40);
+        portal.setCelula(aleatorioSelecionado[0], aleatorioSelecionado[1]);
+        itens.add(portal);
+        System.out.println("Portal gerado na linha: " + aleatorioSelecionado[0] + " coluna: "+ aleatorioSelecionado[1]);
+    }
+
+    public boolean temPowerUp(int linha, int coluna) {
+        for (Item i : itens) {
+            if (i.getLinha() == linha && i.getColuna() == coluna) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    public void carregarRecursos() {
+        hud = new Hud();
+        pausa = new Pausa();
+        menu = new MenuInicial();
+        gameOver = new GameOver();
+        musica = new Sons();
+        somExplosao = new Sons();
     }
 }
