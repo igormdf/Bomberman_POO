@@ -12,13 +12,20 @@ import java.util.Map;
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.base.ObjetoJogo;
-import com.bomberman.entidades.*;
+import com.bomberman.base.Sons;
+import com.bomberman.entidades.Bomba;
+import com.bomberman.entidades.Explosao;
+import com.bomberman.entidades.Inimigo;
+import com.bomberman.entidades.InimigoPerseguidor;
+import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.CarregadorDeFase;
 import com.bomberman.mapa.Fase;
 import com.bomberman.mapa.Mapa;
+import com.bomberman.telas.GameOver;
 import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
+import com.bomberman.telas.Pausa;
 
 public class Bomberman extends Jogo {
 
@@ -29,17 +36,23 @@ public class Bomberman extends Jogo {
     // mas o fogo já sabe derrotá-los
     List<Inimigo> inimigos = new ArrayList<>();
     int ticks,timeSeg, timeMin;
+    boolean escTelaAnterior;
     private Mapa mapa;
     private Hud hud;
     private Jogador jogador;
     private Estado estado;
     private MenuInicial menu;
     private InimigoPerseguidor inimigoPerseguidor;
+    private GameOver gameOver;
+    private Pausa pausa;
 
 
-    // quanto o jogador pode estar desalinhado de um corredor e ainda
-    // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
-    private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
+
+        private Sons musica;
+
+        // quanto o jogador pode estar desalinhado de um corredor e ainda
+        // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
+        private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
 
     // pontos que o jogador ganha ao derrotar um inimigo (qualquer tipo)
     private static final int PONTOS_POR_INIMIGO = 100;
@@ -77,9 +90,15 @@ public class Bomberman extends Jogo {
     public void inicializar(int altura, int largura) {
         super.inicializar(altura, largura);
 
-        carregarFase(faseAtual);
-        hud = new Hud();
-        menu = new MenuInicial();
+    mapa = new Mapa();
+    jogador = new Jogador(Bloco.TAMANHO, Bloco.TAMANHO, 5, 5, Bloco.TAMANHO, Bloco.TAMANHO);
+    carregarFase(faseAtual);
+    hud = new Hud();
+    pausa = new Pausa();
+    menu = new MenuInicial();
+    gameOver = new GameOver();
+    musica = new Sons();
+
 
         estado = Estado.MENU;
 
@@ -97,15 +116,21 @@ public class Bomberman extends Jogo {
 
     @Override
     public void atualizar() {
+         boolean esc = teclasPressionadas.get(KeyEvent.VK_ESCAPE);
+        boolean escJaPressionado = esc && !escTelaAnterior;
+        escTelaAnterior = esc;
         switch (estado) {
             case EMJOGO -> {
                 ticks++;
+                if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAFASE1) {
+                    musica.setSom(Sons.SelecionarSom.MUSICAFASE1);
+                    musica.tocarTrilha();
+                }
 
-                // TESTE: tecla N passa para a próxima fase (3 volta para a 1)
                 boolean n = teclasPressionadas.get(KeyEvent.VK_N);
                 if (n && !teclaNJaTratada) {
-                    faseAtual = faseAtual % TOTAL_FASES + 1;
-                    carregarFase(faseAtual);
+                faseAtual = faseAtual % TOTAL_FASES + 1;
+                carregarFase(faseAtual);
                 }
                 teclaNJaTratada = n;
 
@@ -114,22 +139,32 @@ public class Bomberman extends Jogo {
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
-                atualizarExplosoes();
-                atualizarBombas();
-                verificarDanoDasExplosoes();
+                    atualizarExplosoes();
+                    atualizarBombas();
+                    verificarDanoDasExplosoes();
 
-
-                if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
+                if (escJaPressionado) {
                     estado = Estado.PAUSA;
                 }
+                if (jogador.getVida() <= 0) {
+                    estado = Estado.GAMEOVER;
+                }
             }
+
             case MENU -> {
+                if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAMENU) {
+                    musica.setSom(Sons.SelecionarSom.MUSICAMENU);
+                    musica.tocarTrilha();
+                }
+
                 if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
                     estado = Estado.EMJOGO;
                 }
+
+
             }
             case PAUSA -> {
-                if (teclasPressionadas.get(KeyEvent.VK_ESCAPE)) {
+                if (escJaPressionado) {
                     estado = Estado.EMJOGO;
                 }
             }
@@ -137,29 +172,46 @@ public class Bomberman extends Jogo {
     }
 
 
+
     @Override
     public void desenhar(Graphics2D g) {
 
 
-        if (estado == Estado.EMJOGO) {
-            g.setColor(Color.BLACK);
-            g.fillRect(0, 0, getLargura(), getAltura());
-            mapa.desenhar(g);
+        switch (estado) {
+            case EMJOGO -> {
+                g.setColor(Color.BLACK);
+                g.fillRect(0, 0, getLargura(), getAltura());
+                mapa.desenhar(g);
 
-            for (Explosao explosao : explosoes) {
-                explosao.desenhar(g);
+                for (Explosao explosao : explosoes) {
+                    explosao.desenhar(g);
+                }
+                for (Bomba bomba : bomba) {
+                    bomba.desenhar(g);
+                }
+                jogador.desenhar(g);
+                hud.deseharEstatisticas(g, ticks, jogador);
             }
-            for (Bomba bomba : bomba) {
-                bomba.desenhar(g);
+            case MENU -> menu.desenharInicial(g);
+
+            case GAMEOVER -> gameOver.desenhar(g);
+
+            case PAUSA -> {
+                g.setColor(Color.BLACK);
+                g.fillRect(0, 0, getLargura(), getAltura());
+                mapa.desenhar(g);
+
+                for (Explosao explosao : explosoes) {
+                    explosao.desenhar(g);
+                }
+                for (Bomba bomba : bomba) {
+                    bomba.desenhar(g);
+                }
+                jogador.desenhar(g);
+                hud.deseharEstatisticas(g, ticks, jogador);
+
+                pausa.desenharPausa(g);
             }
-            for (Inimigo inimigo : inimigos) {
-                inimigo.desenhar(g);
-            }
-            jogador.desenhar(g);
-            inimigoPerseguidor.desenhar(g);
-            hud.deseharEstatisticas(g, ticks, jogador);
-        } else if (estado == Estado.MENU) {
-            menu.desenharInicial(g);
         }
     }
 
@@ -214,6 +266,7 @@ public class Bomberman extends Jogo {
 
             if (b.explodiu()) {
                 adicionarExplosao(new Explosao(b, mapa, bomba));
+
                 it.remove();
             }
         }
