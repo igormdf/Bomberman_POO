@@ -376,7 +376,7 @@ public class Bomberman extends Jogo {
         double y = jogador.getY();
         double novoX = x + dir * jogador.getVelX();
 
-        if (!jogador.colidir(novoX, y, mapa)) {
+        if (!bloqueadoJogador(novoX, y)) {
             jogador.setX(novoX);
             return;
         }
@@ -385,9 +385,9 @@ public class Bomberman extends Jogo {
         // desliza na vertical em direção a ele para conseguir entrar
         double yAlinhado = alinharComGrade(y, Hud.espacoHud);
         if (yAlinhado != y && Math.abs(yAlinhado - y) <= TOLERANCIA_QUINA
-                && !jogador.colidir(novoX, yAlinhado, mapa)) {
+                && !bloqueadoJogador(novoX, yAlinhado)) {
             double passo = Math.signum(yAlinhado - y) * Math.min(Math.abs(yAlinhado - y), jogador.getVelY());
-            if (!jogador.colidir(x, y + passo, mapa)) {
+            if (!bloqueadoJogador(x, y + passo)) {
                 jogador.setY(y + passo);
             }
         }
@@ -398,7 +398,7 @@ public class Bomberman extends Jogo {
         double y = jogador.getY();
         double novoY = y + dir * jogador.getVelY();
 
-        if (!jogador.colidir(x, novoY, mapa)) {
+        if (!bloqueadoJogador(x, novoY)) {
             jogador.setY(novoY);
             return;
         }
@@ -406,9 +406,9 @@ public class Bomberman extends Jogo {
         // desliza na horizontal em direção a ele para conseguir entrar
         double xAlinhado = alinharComGrade(x, 0);
         if (xAlinhado != x && Math.abs(xAlinhado - x) <= TOLERANCIA_QUINA
-                && !jogador.colidir(xAlinhado, novoY, mapa)) {
+                && !bloqueadoJogador(xAlinhado, novoY)) {
             double passo = Math.signum(xAlinhado - x) * Math.min(Math.abs(xAlinhado - x), jogador.getVelX());
-            if (!jogador.colidir(x + passo, y, mapa)) {
+            if (!bloqueadoJogador(x + passo, y)) {
                 jogador.setX(x + passo);
             }
         }
@@ -416,6 +416,22 @@ public class Bomberman extends Jogo {
 
     private static double alinharComGrade(double posicao, double espaco) {
         return espaco + Math.round((posicao - espaco) / Bloco.TAMANHO) * (double) Bloco.TAMANHO;
+    }
+
+    // o jogador pode ir para (x, y)? Não pode se lá tiver um bloco do mapa ou uma
+    // bomba ainda não explodida. A bomba que está embaixo dele (acabou de colocar)
+    // deixa ele sair; só depois que ele sai completamente ela vira obstáculo.
+    private boolean bloqueadoJogador(double x, double y) {
+        if (jogador.colidir(x, y, mapa)) {
+            return true;
+        }
+        for (Bomba b : bomba) {
+            if (b.bloqueia(jogador.getX(), jogador.getY(), x, y,
+                    jogador.getLargura(), jogador.getAltura())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void gerarPowerUps() {
@@ -434,8 +450,8 @@ public class Bomberman extends Jogo {
                     switch (randomTipo.nextInt(0,3)) {
                         case 0 -> {
                             Item  item = new MaisAlcance(b.getX() + SOBRA / 2,
-                                (b.getY() + SOBRA / 2) - Hud.espacoHud,
-                                Item.TAMANHO, Item.TAMANHO);
+                                    (b.getY() + SOBRA / 2) - Hud.espacoHud,
+                                    Item.TAMANHO, Item.TAMANHO);
                             item.setCelula(l,c);
                             itens.add(item);
                         }
