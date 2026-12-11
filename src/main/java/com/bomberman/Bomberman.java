@@ -77,6 +77,25 @@ public class Bomberman extends Jogo {
         inimigos.clear();
         itens.clear();
 
+        for (Fase.InimigoFase i : fase.inimigos()) {
+            double x = i.coluna() * Bloco.TAMANHO;
+            double y = i.linha() * Bloco.TAMANHO;
+
+            Inimigo novo = switch (i.tipo()) {
+                case "perseguidor" -> new InimigoPerseguidor(x, y, 5, 5, 40, 40);
+                case "aleatorio"   -> new InimigoAleatorio(x, y, 5, 5, 40, 40);
+                case "chefao"      -> new InimigoChefao(x, y, 0, 0, 90, 90); // ajuste o tamanho
+                default -> {
+                    System.err.println("Tipo de inimigo desconhecido: '" + i.tipo() + "' (fase " + numero + ")");
+                    yield null;
+                }
+            };
+
+            if (novo != null) {
+                inimigos.add(novo);
+            }
+        }
+
         gerarPowerUps();
     }
 
@@ -104,7 +123,7 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_SPACE, false);
         teclasPressionadas.put(KeyEvent.VK_ENTER, false);
         teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
-        teclasPressionadas.put(KeyEvent.VK_N, false);   // TESTE: troca de fase(Atalho de ADMIN)
+        teclasPressionadas.put(KeyEvent.VK_N, false);   // TESTE: troca de fase(Atalho)
     }
 
     @Override
@@ -130,6 +149,11 @@ public class Bomberman extends Jogo {
 
                 movimentarJogador();
                 jogador.atualizar();
+
+                for (Inimigo inimigo : inimigos) {
+                    inimigo.atualizar();
+                }
+
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
@@ -186,6 +210,7 @@ public class Bomberman extends Jogo {
             case EMJOGO -> {
                 mapa.desenhar(g);
                 desenharItens(g);
+                jogador.desenhar(g);
 
                 for (Explosao explosao : explosoes) {
                     explosao.desenhar(g);
@@ -193,7 +218,13 @@ public class Bomberman extends Jogo {
                 for (Bomba bomba : bomba) {
                     bomba.desenhar(g);
                 }
-                jogador.desenhar(g);
+
+                for (Inimigo inimigo : inimigos) {
+                    inimigo.desenhar(g);
+                }
+
+
+
                 hud.deseharEstatisticas(g, ticks, jogador);
             }
             case MENU -> menu.desenharInicial(g);

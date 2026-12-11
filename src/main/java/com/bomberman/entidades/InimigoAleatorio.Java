@@ -101,17 +101,8 @@ public class InimigoAleatorio extends Inimigo {
 
     @Override
     public void desenhar(Graphics2D g) {
-        System.out.println("aleatorio em " + getX() + "," + getY() + " dir=" + direcaoAtual
-                + " frames=" + animacoes.get(direcaoAtual));
         BufferedImage[] frames = animacoes.get(direcaoAtual);
 
-        if (frames == null || frames.length == 0) {
-            g.setColor(Color.MAGENTA);
-            g.fillRect((int) getX(), (int) getY(), getLargura(), getAltura());
-            return;
-        }
-
-        // Avança o frame da animação a cada 150 milissegundos
         long agora = System.currentTimeMillis();
         if (agora - ultimaTroca >= 150) {
             frameAtual = (frameAtual + 1) % frames.length;
