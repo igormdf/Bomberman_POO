@@ -49,6 +49,7 @@ public class Bomberman extends Jogo {
 
 
         private Sons musica;
+        private Sons somExplosao;
 
         // quanto o jogador pode estar desalinhado de um corredor e ainda
         // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
@@ -98,6 +99,7 @@ public class Bomberman extends Jogo {
     menu = new MenuInicial();
     gameOver = new GameOver();
     musica = new Sons();
+    somExplosao = new Sons();
 
 
         estado = Estado.MENU;
@@ -125,7 +127,7 @@ public class Bomberman extends Jogo {
                 if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAFASE1) {
                     musica.setSom(Sons.SelecionarSom.MUSICAFASE1);
                     musica.tocarTrilha();
-                }
+                } else musica.retomar();
 
                 boolean n = teclasPressionadas.get(KeyEvent.VK_N);
                 if (n && !teclaNJaTratada) {
@@ -162,8 +164,10 @@ public class Bomberman extends Jogo {
                 }
 
 
+
             }
             case PAUSA -> {
+                musica.pausar();
                 if (escJaPressionado) {
                     estado = Estado.EMJOGO;
                 }
@@ -265,6 +269,8 @@ public class Bomberman extends Jogo {
             b.atualizar();
 
             if (b.explodiu()) {
+                somExplosao.setSom(Sons.SelecionarSom.SOMBOMBA);
+                somExplosao.reproduzir();
                 adicionarExplosao(new Explosao(b, mapa, bomba));
 
                 it.remove();
