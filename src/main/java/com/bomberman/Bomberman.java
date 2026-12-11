@@ -259,7 +259,7 @@ public class Bomberman extends Jogo {
             Bloco b = mapa.getBloco(item.getLinha(), item.getColuna());
             boolean coberto = b instanceof BlocoDestrutivel;
 
-            if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item)) {
+            if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && !(item instanceof Portal)) {
         item.ativarPowerUp(jogador);
         if (item instanceof PowerUpTemporizado p) {
             for (PowerUpTemporizado ativo : powerUpsAtivos) {
