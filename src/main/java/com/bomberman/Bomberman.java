@@ -353,7 +353,7 @@ public class Bomberman extends Jogo {
         double y = jogador.getY();
         double novoX = x + dir * jogador.getVelX();
 
-        if (!bloqueado(novoX, y)) {
+        if (!bloqueadoJogador(novoX, y)) {
             jogador.setX(novoX);
             return;
         }
@@ -361,9 +361,9 @@ public class Bomberman extends Jogo {
         // desliza na vertical em direção a ele para conseguir entrar
         double yAlinhado = alinharComGrade(y, Hud.espacoHud);
         if (yAlinhado != y && Math.abs(yAlinhado - y) <= TOLERANCIA_QUINA
-                && !bloqueado(novoX, yAlinhado)) {
+                && !bloqueadoJogador(novoX, yAlinhado)) {
             double passo = Math.signum(yAlinhado - y) * Math.min(Math.abs(yAlinhado - y), jogador.getVelY());
-            if (!bloqueado(x, y + passo)) {
+            if (!bloqueadoJogador(x, y + passo)) {
                 jogador.setY(y + passo);
             }
         }
@@ -374,7 +374,7 @@ public class Bomberman extends Jogo {
         double y = jogador.getY();
         double novoY = y + dir * jogador.getVelY();
 
-        if (!bloqueado(x, novoY)) {
+        if (!bloqueadoJogador(x, novoY)) {
             jogador.setY(novoY);
             return;
         }
@@ -382,9 +382,9 @@ public class Bomberman extends Jogo {
         // desliza na horizontal em direção a ele para conseguir entrar
         double xAlinhado = alinharComGrade(x, 0);
         if (xAlinhado != x && Math.abs(xAlinhado - x) <= TOLERANCIA_QUINA
-                && !bloqueado(xAlinhado, novoY)) {
+                && !bloqueadoJogador(xAlinhado, novoY)) {
             double passo = Math.signum(xAlinhado - x) * Math.min(Math.abs(xAlinhado - x), jogador.getVelX());
-            if (!bloqueado(x + passo, y)) {
+            if (!bloqueadoJogador(x + passo, y)) {
                 jogador.setX(x + passo);
             }
         }
@@ -397,7 +397,7 @@ public class Bomberman extends Jogo {
     // o jogador pode ir para (x, y)? Não pode se lá tiver um bloco do mapa ou uma
     // bomba ainda não explodida. A bomba que está embaixo dele (acabou de colocar)
     // deixa ele sair; só depois que ele sai completamente ela vira obstáculo.
-    private boolean bloqueado(double x, double y) {
+    private boolean bloqueadoJogador(double x, double y) {
         if (jogador.colidir(x, y, mapa)) {
             return true;
         }
