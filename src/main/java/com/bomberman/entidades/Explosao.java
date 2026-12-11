@@ -58,7 +58,7 @@ public class Explosao extends ObjetoJogo {
                 }
                 atingidas.add(new Point(c, l));
                 if (bloco != null) {
-                    mapa.removerBloco(l, c);            
+                    mapa.removerBloco(l, c);
                     break;
                 }
                 detonarBombasEm(l, c, bombas);        

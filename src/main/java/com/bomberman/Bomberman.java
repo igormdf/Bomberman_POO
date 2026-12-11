@@ -3,25 +3,14 @@ package com.bomberman;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.base.Sons;
-import com.bomberman.entidades.Bomba;
-import com.bomberman.entidades.Explosao;
-import com.bomberman.entidades.Inimigo;
-import com.bomberman.entidades.InimigoPerseguidor;
-import com.bomberman.entidades.Jogador;
-import com.bomberman.mapa.Bloco;
-import com.bomberman.mapa.CarregadorDeFase;
-import com.bomberman.mapa.Fase;
-import com.bomberman.mapa.Mapa;
+import com.bomberman.entidades.*;
+import com.bomberman.mapa.*;
 import com.bomberman.telas.GameOver;
 import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
@@ -35,7 +24,8 @@ public class Bomberman extends Jogo {
     // inimigos em jogo; não tem nada aqui por enquanto (quem for cuidar dos inimigos usa essa lista)
     // mas o fogo já sabe derrotá-los
     List<Inimigo> inimigos = new ArrayList<>();
-    int ticks,timeSeg, timeMin;
+    List<Item> itens = new ArrayList<>();
+    int ticks;
     boolean escTelaAnterior;
     private Mapa mapa;
     private Hud hud;
@@ -47,13 +37,14 @@ public class Bomberman extends Jogo {
     private Pausa pausa;
 
 
+    private Sons musica;
+    private Sons somExplosao;
 
-        private Sons musica;
-        private Sons somExplosao;
+    private int musicaAtual;
 
-        // quanto o jogador pode estar desalinhado de um corredor e ainda
-        // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
-        private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
+    // quanto o jogador pode estar desalinhado de um corredor e ainda
+    // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
+    private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
 
     // pontos que o jogador ganha ao derrotar um inimigo (qualquer tipo)
     private static final int PONTOS_POR_INIMIGO = 100;
@@ -84,6 +75,9 @@ public class Bomberman extends Jogo {
         bomba.clear();
         explosoes.clear();
         inimigos.clear();
+        itens.clear();
+
+        gerarPowerUps();
     }
 
 
@@ -91,16 +85,13 @@ public class Bomberman extends Jogo {
     public void inicializar(int altura, int largura) {
         super.inicializar(altura, largura);
 
-    mapa = new Mapa();
-    jogador = new Jogador(Bloco.TAMANHO, Bloco.TAMANHO, 5, 5, Bloco.TAMANHO, Bloco.TAMANHO);
-    carregarFase(faseAtual);
-    hud = new Hud();
-    pausa = new Pausa();
-    menu = new MenuInicial();
-    gameOver = new GameOver();
-    musica = new Sons();
-    somExplosao = new Sons();
-
+        carregarFase(faseAtual);
+        hud = new Hud();
+        pausa = new Pausa();
+        menu = new MenuInicial();
+        gameOver = new GameOver();
+        musica = new Sons();
+        somExplosao = new Sons();
 
         estado = Estado.MENU;
 
@@ -113,12 +104,12 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_SPACE, false);
         teclasPressionadas.put(KeyEvent.VK_ENTER, false);
         teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
-        teclasPressionadas.put(KeyEvent.VK_N, false);   // TESTE: troca de fase
+        teclasPressionadas.put(KeyEvent.VK_N, false);   // TESTE: troca de fase(Atalho de ADMIN)
     }
 
     @Override
     public void atualizar() {
-         boolean esc = teclasPressionadas.get(KeyEvent.VK_ESCAPE);
+        boolean esc = teclasPressionadas.get(KeyEvent.VK_ESCAPE);
         boolean escJaPressionado = esc && !escTelaAnterior;
         escTelaAnterior = esc;
         switch (estado) {
@@ -131,8 +122,9 @@ public class Bomberman extends Jogo {
 
                 boolean n = teclasPressionadas.get(KeyEvent.VK_N);
                 if (n && !teclaNJaTratada) {
-                faseAtual = faseAtual % TOTAL_FASES + 1;
-                carregarFase(faseAtual);
+                    faseAtual = faseAtual % TOTAL_FASES + 1;
+
+                    carregarFase(faseAtual);
                 }
                 teclaNJaTratada = n;
 
@@ -141,12 +133,16 @@ public class Bomberman extends Jogo {
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
-                    atualizarExplosoes();
-                    atualizarBombas();
-                    verificarDanoDasExplosoes();
+                atualizarExplosoes();
+                atualizarBombas();
+                verificarDanoDasExplosoes();
+                coletarItem();
 
                 if (escJaPressionado) {
                     estado = Estado.PAUSA;
+                }
+                if (hud.tempoEsgotado()) {
+                    jogador.setVida(0);
                 }
                 if (jogador.getVida() <= 0) {
                     estado = Estado.GAMEOVER;
@@ -161,8 +157,9 @@ public class Bomberman extends Jogo {
 
                 if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
                     estado = Estado.EMJOGO;
+                    faseAtual = 1;
+                    carregarFase(faseAtual);
                 }
-
 
 
             }
@@ -172,20 +169,23 @@ public class Bomberman extends Jogo {
                     estado = Estado.EMJOGO;
                 }
             }
+            case GAMEOVER -> {
+                if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
+                    hud.resetTempo();
+                    estado = Estado.MENU;
+                }
+            }
         }
     }
-
 
 
     @Override
     public void desenhar(Graphics2D g) {
 
-
         switch (estado) {
             case EMJOGO -> {
-                g.setColor(Color.BLACK);
-                g.fillRect(0, 0, getLargura(), getAltura());
                 mapa.desenhar(g);
+                desenharItens(g);
 
                 for (Explosao explosao : explosoes) {
                     explosao.desenhar(g);
@@ -198,12 +198,14 @@ public class Bomberman extends Jogo {
             }
             case MENU -> menu.desenharInicial(g);
 
-            case GAMEOVER -> gameOver.desenhar(g);
+            case GAMEOVER -> {
+                gameOver.desenhar(g);
+
+            }
 
             case PAUSA -> {
-                g.setColor(Color.BLACK);
-                g.fillRect(0, 0, getLargura(), getAltura());
                 mapa.desenhar(g);
+                desenharItens(g);
 
                 for (Explosao explosao : explosoes) {
                     explosao.desenhar(g);
@@ -215,6 +217,28 @@ public class Bomberman extends Jogo {
                 hud.deseharEstatisticas(g, ticks, jogador);
 
                 pausa.desenharPausa(g);
+            }
+        }
+    }
+
+    public void desenharItens(Graphics2D g) {
+        for (Item i : itens) {
+            Bloco b = mapa.getBloco(i.getLinha(),i.getColuna());
+            if (!(b instanceof BlocoDestrutivel)) {
+                i.desenhar(g);
+            }
+        }
+    }
+    public void coletarItem() {
+        Iterator<Item> it = itens.iterator();
+        while (it.hasNext()) {
+            Item item = it.next();
+            Bloco b = mapa.getBloco(item.getLinha(), item.getColuna());
+            boolean coberto = b instanceof BlocoDestrutivel;
+
+            if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item)) {
+                item.ativarPowerUp(jogador);
+                it.remove();
             }
         }
     }
@@ -316,6 +340,7 @@ public class Bomberman extends Jogo {
         }
         explosoes.add(i, nova);
     }
+
     @Override
     public void teclaPressionada(KeyEvent e) {
         teclasPressionadas.put(e.getKeyCode(), true);
@@ -328,9 +353,9 @@ public class Bomberman extends Jogo {
 
     private void movimentarJogador() {
         boolean esquerda = teclasPressionadas.get(KeyEvent.VK_A);
-        boolean direita  = teclasPressionadas.get(KeyEvent.VK_D);
-        boolean cima     = teclasPressionadas.get(KeyEvent.VK_W);
-        boolean baixo    = teclasPressionadas.get(KeyEvent.VK_S);
+        boolean direita = teclasPressionadas.get(KeyEvent.VK_D);
+        boolean cima = teclasPressionadas.get(KeyEvent.VK_W);
+        boolean baixo = teclasPressionadas.get(KeyEvent.VK_S);
 
         // -1, 0 ou 1 em cada eixo (teclas opostas se anulam)
         int dirX = (direita ? 1 : 0) - (esquerda ? 1 : 0);
@@ -339,10 +364,12 @@ public class Bomberman extends Jogo {
         // anda em um eixo por vez, como no Bomberman: horizontal tem prioridade
         if (dirX != 0) {
             moverHorizontal(dirX);
-            if (dirX < 0) jogador.andarEsquerda(); else jogador.andarDireita();
+            if (dirX < 0) jogador.andarEsquerda();
+            else jogador.andarDireita();
         } else if (dirY != 0) {
             moverVertical(dirY);
-            if (dirY < 0) jogador.andarCima(); else jogador.andarBaixo();
+            if (dirY < 0) jogador.andarCima();
+            else jogador.andarBaixo();
         } else {
             jogador.parar();
         }
@@ -357,6 +384,7 @@ public class Bomberman extends Jogo {
             jogador.setX(novoX);
             return;
         }
+
         // bateu numa pedra: se estiver quase alinhado com um corredor,
         // desliza na vertical em direção a ele para conseguir entrar
         double yAlinhado = alinharComGrade(y, Hud.espacoHud);
@@ -408,5 +436,53 @@ public class Bomberman extends Jogo {
             }
         }
         return false;
+    }
+
+    private void gerarPowerUps() {
+        final double PROB_POWERUP = 0.08;
+        final int SOBRA = Bloco.TAMANHO -  Item.TAMANHO;
+        Random random = new Random();
+        Random randomTipo = new Random();
+        Bloco b;
+        for (int l = 0; l < Mapa.LINHAS; l++) {
+            for (int c = 0; c < Mapa.COLUNAS; c++) {
+                b = mapa.getBloco(l, c);
+
+                if (b instanceof BlocoDestrutivel
+                        && b != null
+                        && random.nextDouble() < PROB_POWERUP) {
+                    switch (randomTipo.nextInt(4)) {
+                        case 0 -> {
+                            Item  item = new MaisAlcance(b.getX() + SOBRA / 2,
+                                    (b.getY() + SOBRA / 2) - Hud.espacoHud,
+                                    Item.TAMANHO, Item.TAMANHO);
+                            item.setCelula(l,c);
+                            itens.add(item);
+                        }
+                        case 1 -> {
+                            Item  item = new MaisBombas(b.getX() + SOBRA / 2,
+                                    (b.getY() + SOBRA / 2) - Hud.espacoHud,
+                                    Item.TAMANHO, Item.TAMANHO);
+                            item.setCelula(l,c);
+                            itens.add(item);
+                        }
+                        case 2 -> {
+                            Item  item = new MaisVelocidade(b.getX() + SOBRA / 2,
+                                    (b.getY() + SOBRA / 2) - Hud.espacoHud,
+                                    Item.TAMANHO, Item.TAMANHO);
+                            item.setCelula(l,c);
+                            itens.add(item);
+                        }
+                        case 3 -> {
+                            Item  item = new MaisVida(b.getX() + SOBRA / 2,
+                                    (b.getY() + SOBRA / 2) - Hud.espacoHud,
+                                    Item.TAMANHO, Item.TAMANHO);
+                            item.setCelula(l,c);
+                            itens.add(item);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
