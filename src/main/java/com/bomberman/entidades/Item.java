@@ -26,4 +26,8 @@ public abstract class Item extends ObjetoJogo {
     }
     public void ativarPowerUp(Jogador jogador) {
     }
+    public int passarFase(int fase){
+        fase = fase % 3 + 1;
+        return fase;
+    }
 }
