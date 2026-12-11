@@ -56,7 +56,7 @@ public class Sons {
 
             case SOMBOMBA -> {
                 try {
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/som_bomba.wav"));
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/som_explosao.wav"));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
                 } catch (Exception e) {
@@ -76,5 +76,15 @@ public class Sons {
 
     public SelecionarSom tocandoOque() {
         return somSelecionado;
+    }
+    public void pausar() {
+        if (clip != null) {
+            clip.stop();
+        }
+    }
+    public void retomar() {
+        if (clip != null) {
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
+        }
     }
 }
