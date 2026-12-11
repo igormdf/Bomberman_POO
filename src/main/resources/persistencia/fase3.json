@@ -10,9 +10,9 @@
   },
   "inimigos": [
     {
-      "tipo": "perseguidor",
-      "linha": 13,
-      "coluna": 13
+      "tipo": "chefao",
+      "linha": 6,
+      "coluna": 6
     }
   ]
 }

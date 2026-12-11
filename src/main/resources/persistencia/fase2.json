@@ -9,7 +9,7 @@
   },
   "inimigos": [
     {
-      "tipo": "perseguidor",
+      "tipo": "aleatorio",
       "linha": 13,
       "coluna": 13
     }
