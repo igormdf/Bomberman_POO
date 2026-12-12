@@ -23,7 +23,7 @@ public class Portal extends Item{
 
     public void carregarSprite() {
         try {
-            imagem = ImageIO.read(getClass().getResource("/Imagens/portal.png"));
+            imagem = ImageIO.read(getClass().getResource("/imagens/portal.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }

@@ -23,7 +23,7 @@ public class MaisBombas extends ItemTemporizado {
 
     public void carregarSprite() {
         try {
-            imagem = ImageIO.read(getClass().getResource("/Imagens/powerup_bombas.png"));
+            imagem = ImageIO.read(getClass().getResource("/imagens/powerup_bombas.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }

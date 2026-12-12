@@ -23,7 +23,7 @@ public class MaisVelocidade extends ItemTemporizado {
 
     public void carregarSprite() {
         try {
-            imagem = ImageIO.read(getClass().getResource("/Imagens/powerup_velocidade.png"));
+            imagem = ImageIO.read(getClass().getResource("/imagens/powerup_velocidade.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }

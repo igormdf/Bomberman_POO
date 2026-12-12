@@ -23,7 +23,7 @@ public class MaisAlcance extends ItemTemporizado {
 
     public void carregarSprite() {
         try {
-            imagem = ImageIO.read(getClass().getResource("/Imagens/powerup_alcance.png"));
+            imagem = ImageIO.read(getClass().getResource("/imagens/powerup_alcance.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }

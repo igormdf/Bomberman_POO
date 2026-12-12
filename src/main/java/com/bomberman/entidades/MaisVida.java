@@ -19,7 +19,7 @@ public class MaisVida extends Item{
 
     public void carregarSprite() {
         try {
-            imagem = ImageIO.read(getClass().getResource("/Imagens/powerup_vida.png"));
+            imagem = ImageIO.read(getClass().getResource("/imagens/powerup_vida.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
