@@ -1,6 +1,8 @@
 package com.bomberman.base;
 
 import javax.sound.sampled.*;
+import java.io.BufferedInputStream;
+import java.io.InputStream;
 
 public class Sons {
     private Clip clip;
@@ -37,8 +39,8 @@ public class Sons {
         switch (somSelecionado) {
             case MUSICAMENU -> {
                 try {
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/musica_game.wav"));
-                    clip = AudioSystem.getClip();
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musica_game.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));                    clip = AudioSystem.getClip();
                     clip.open(audio);
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -46,7 +48,8 @@ public class Sons {
             }
             case MUSICAFASE1 -> {
                 try {
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/musica_fase1.wav"));
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musica_fase1.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
                 } catch (Exception e) {
@@ -57,7 +60,8 @@ public class Sons {
 
             case SOMBOMBA -> {
                 try {
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/som_explosao.wav"));
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/som_explosao.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
                 } catch (Exception e) {
@@ -66,7 +70,8 @@ public class Sons {
             }
             case SOMPOWERUP -> {
                 try {
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/power_up.wav"));
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/power_up.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
                 } catch (Exception e) {
