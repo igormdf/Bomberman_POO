@@ -9,7 +9,8 @@ public class Sons {
         SEMMUSICA,
         MUSICAMENU,
         MUSICAFASE1,
-        SOMBOMBA
+        SOMBOMBA,
+        SOMPOWERUP
     }
 
     private SelecionarSom somSelecionado;
@@ -57,6 +58,15 @@ public class Sons {
             case SOMBOMBA -> {
                 try {
                     AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/som_explosao.wav"));
+                    clip = AudioSystem.getClip();
+                    clip.open(audio);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            case SOMPOWERUP -> {
+                try {
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(getClass().getResourceAsStream("/Audios/power_up.wav"));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
                 } catch (Exception e) {

@@ -1,25 +1,15 @@
 package com.bomberman;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.base.Sons;
 import com.bomberman.entidades.*;
-import com.bomberman.mapa.Bloco;
-import com.bomberman.mapa.BlocoDestrutivel;
-import com.bomberman.mapa.CarregadorDeFase;
-import com.bomberman.mapa.Fase;
-import com.bomberman.mapa.Mapa;
+import com.bomberman.mapa.*;
 import com.bomberman.telas.GameOver;
 import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
@@ -35,7 +25,10 @@ public class Bomberman extends Jogo {
     List<Inimigo> inimigos = new ArrayList<>();
     List<Item> itens = new ArrayList<>();
     int ticks;
-    boolean escTelaAnterior;
+    boolean escAnterior;
+    boolean upAnterior;
+    boolean downAnterior;
+    boolean enterAnterior;
     private Mapa mapa;
     private Hud hud;
     private Jogador jogador;
@@ -48,6 +41,9 @@ public class Bomberman extends Jogo {
 
     private Sons musica;
     private Sons somExplosao;
+    private Sons somPowerUp;
+
+    private int musicaAtual;
 
     // quanto o jogador pode estar desalinhado de um corredor e ainda
     // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
@@ -55,9 +51,12 @@ public class Bomberman extends Jogo {
 
     // pontos que o jogador ganha ao derrotar um inimigo (qualquer tipo)
     private static final int PONTOS_POR_INIMIGO = 100;
+
+    // ADICIONADO: power-ups com tempo (ficam ativos por um tempo e depois acabam)
     List<PowerUpTemporizado> powerUpsAtivos = new ArrayList<>();
 
     // fase atual e quantidade de fases (arquivos fase1.json, fase2.json...)
+    // ADICIONADO: public static (o portal e outras classes leem/alteram a fase)
     public static int faseAtual = 1;
     private static final int TOTAL_FASES = 3;
     // TESTE: evita trocar de fase várias vezes enquanto a tecla N está segura
@@ -67,62 +66,60 @@ public class Bomberman extends Jogo {
     private void carregarFase(int numero) {
         Fase fase = new CarregadorDeFase().carregar(numero);
 
-        hud.resetTempo();
+        hud.resetTempo();   // ADICIONADO
         mapa = new Mapa(fase);
-        jogador = new Jogador(
-                fase.jogador().coluna() * Bloco.TAMANHO,
-                fase.jogador().linha() * Bloco.TAMANHO,
-                5, 5, 40, 40);
+            jogador = new Jogador(
+                    fase.jogador().coluna() * Bloco.TAMANHO,
+                    fase.jogador().linha() * Bloco.TAMANHO,
+                    5, 5, 40, 40);
+
+        for (Fase.InimigoFase i : fase.inimigos()) {
+            if ("perseguidor".equals(i.tipo())) {
+                inimigoPerseguidor = new InimigoPerseguidor(
+                        i.coluna() * Bloco.TAMANHO, i.linha() * Bloco.TAMANHO, 5, 5, 40, 40);
+            }
+        }
 
         bomba.clear();
         explosoes.clear();
         inimigos.clear();
-        inimigoPerseguidor = null;
+        itens.clear();
+        powerUpsAtivos.clear();   // ADICIONADO
 
-        if (numero == 1) {
-            for (Fase.InimigoFase i : fase.inimigos()) {
-                if ("aleatorio".equals(i.tipo()) || "perseguidor".equals(i.tipo())) {
-                    inimigos.add(new InimigoAleatorio(
-                            i.coluna() * Bloco.TAMANHO,
-                            i.linha() * Bloco.TAMANHO,
-                            5, 5, 40, 40));
-                }
-            }
-        } else if (numero == 2) {
-            for (Fase.InimigoFase i : fase.inimigos()) {
-                if ("perseguidor".equals(i.tipo())) {
-                    inimigoPerseguidor = new InimigoPerseguidor(
-                            i.coluna() * Bloco.TAMANHO,
-                            i.linha() * Bloco.TAMANHO,
-                            5, 5, 40, 40);
-                    inimigos.add(inimigoPerseguidor);
-                }
-            }
-        } else if (numero == 3) {
+        for (Fase.InimigoFase i : fase.inimigos()) {
+            double x = i.coluna() * Bloco.TAMANHO;
+            double y = i.linha() * Bloco.TAMANHO;
             int larguraChefao = Bloco.TAMANHO * 3;
-            int alturaChefao = Bloco.TAMANHO * 3;
-
-            double centroX = (Mapa.COLUNAS / 2.0) * Bloco.TAMANHO;
+            int alturaChefao = Bloco.TAMANHO * 3;double centroX = (Mapa.COLUNAS / 2.0) * Bloco.TAMANHO;
             double centroY =(Mapa.LINHAS / 2.0) * Bloco.TAMANHO;
-
             double xChefao = centroX - larguraChefao / 2.0;
             double yChefao = centroY - alturaChefao / 2.0;
 
-            inimigos.add(new InimigoChefao(xChefao, yChefao, 0, 0, larguraChefao, alturaChefao));
+            Inimigo novo = switch (i.tipo()) {
+                case "perseguidor" -> new InimigoPerseguidor(x, y, 5, 5, 40, 40);
+                case "aleatorio"   -> new InimigoAleatorio(x, y, 5, 5, 40, 40);
+                case "chefao"      -> new InimigoChefao(xChefao, yChefao, 0, 0, larguraChefao, alturaChefao); // ajuste o tamanho
+                default -> {
+                    System.err.println("Tipo de inimigo desconhecido: '" + i.tipo() + "' (fase " + numero + ")");
+                    yield null;
+                }
+            };
+
+            if (novo != null) {
+                inimigos.add(novo);
+            }
         }
 
-        itens.clear();
-        powerUpsAtivos.clear();
-
         gerarPowerUps();
-        gerarPortal();
+        gerarPortal();   // ADICIONADO
     }
+
 
     @Override
     public void inicializar(int altura, int largura) {
         super.inicializar(altura, largura);
 
-        carregarRecursos();
+        carregarRecursos();   // ADICIONADO: cria hud, menu, sons etc. ANTES de carregarFase (que usa o hud)
         carregarFase(faseAtual);
 
         estado = Estado.MENU;
@@ -136,14 +133,29 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_SPACE, false);
         teclasPressionadas.put(KeyEvent.VK_ENTER, false);
         teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
-        teclasPressionadas.put(KeyEvent.VK_N, false);   // TESTE: troca de fase(Atalho de ADMIN)
+        teclasPressionadas.put(KeyEvent.VK_N, false);   // TESTE: troca de fase(Atalho)
+        teclasPressionadas.put(KeyEvent.VK_UP, false);
+        teclasPressionadas.put(KeyEvent.VK_DOWN, false);
     }
 
     @Override
     public void atualizar() {
         boolean esc = teclasPressionadas.get(KeyEvent.VK_ESCAPE);
-        boolean escJaPressionado = esc && !escTelaAnterior;
-        escTelaAnterior = esc;
+        boolean escJaPressionado = esc && !escAnterior;
+        escAnterior = esc;
+
+        boolean up = teclasPressionadas.get(KeyEvent.VK_UP);
+        boolean upJaPressionado = up && !upAnterior;
+        upAnterior = up;
+
+        boolean down = teclasPressionadas.get(KeyEvent.VK_DOWN);
+        boolean downJaPressionado = down && !downAnterior;
+        downAnterior = down;
+
+        boolean enter = teclasPressionadas.get(KeyEvent.VK_ENTER);
+        boolean enterJaPressionado = enter && !enterAnterior;
+        enterAnterior = enter;
+
         switch (estado) {
             case EMJOGO -> {
                 ticks++;
@@ -162,13 +174,15 @@ public class Bomberman extends Jogo {
 
                 movimentarJogador();
                 jogador.atualizar();
+
+                atualizarInimigos();   // ADICIONADO (no lugar do loop simples de inimigo.atualizar())
+
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
-                atualizarPowerUps();
+                atualizarPowerUps();   // ADICIONADO
                 atualizarExplosoes();
                 atualizarBombas();
-                atualizarInimigos();
                 verificarDanoDasExplosoes();
                 coletarItem();
 
@@ -182,17 +196,27 @@ public class Bomberman extends Jogo {
                     estado = Estado.GAMEOVER;
                 }
             }
+
             case MENU -> {
                 if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAMENU) {
                     musica.setSom(Sons.SelecionarSom.MUSICAMENU);
                     musica.tocarTrilha();
                 }
-
-                if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
+                if (upJaPressionado) {
+                    menu.setOpcaoSelecionada(menu.getOpcaoSelecionada() % 2 + 1);
+                }
+                if (downJaPressionado) {
+                    menu.setOpcaoSelecionada(menu.getOpcaoSelecionada() % 2 + 1);
+                }
+                if (menu.getOpcaoSelecionada() == 1 && enterJaPressionado) {
                     estado = Estado.EMJOGO;
                     faseAtual = 1;
                     carregarFase(faseAtual);
                 }
+                if (menu.getOpcaoSelecionada() == 2 && enterJaPressionado) {
+                    System.exit(0);
+                }
+
             }
             case PAUSA -> {
                 musica.pausar();
@@ -209,11 +233,39 @@ public class Bomberman extends Jogo {
         }
     }
 
+
     @Override
     public void desenhar(Graphics2D g) {
 
         switch (estado) {
-            case EMJOGO, PAUSA -> {
+            case EMJOGO -> {
+                mapa.desenhar(g);
+                desenharItens(g);
+                jogador.desenhar(g);
+
+                for (Explosao explosao : explosoes) {
+                    explosao.desenhar(g);
+                }
+                for (Bomba bomba : bomba) {
+                    bomba.desenhar(g);
+                }
+
+                for (Inimigo inimigo : inimigos) {
+                    inimigo.desenhar(g);
+                }
+
+
+
+                hud.deseharEstatisticas(g, ticks, jogador);
+            }
+            case MENU -> menu.desenharInicial(g);
+
+            case GAMEOVER -> {
+                gameOver.desenhar(g);
+
+            }
+
+            case PAUSA -> {
                 mapa.desenhar(g);
                 desenharItens(g);
 
@@ -224,20 +276,13 @@ public class Bomberman extends Jogo {
                     bomba.desenhar(g);
                 }
                 jogador.desenhar(g);
+                // ADICIONADO: inimigos continuam visíveis (parados) na pausa
                 for (Inimigo inimigo : inimigos) {
                     inimigo.desenhar(g);
                 }
                 hud.deseharEstatisticas(g, ticks, jogador);
 
-                if (estado == Estado.PAUSA) {
-                    pausa.desenharPausa(g);
-                }
-            }
-            case MENU -> menu.desenharInicial(g);
-
-            case GAMEOVER -> {
-                gameOver.desenhar(g);
-
+                pausa.desenharPausa(g);
             }
         }
     }
@@ -251,6 +296,7 @@ public class Bomberman extends Jogo {
         }
     }
 
+    // ADICIONADO: agora trata o Portal (passa de fase) e os power-ups temporizados
     public void coletarItem() {
         boolean fasePassada = false;
         Iterator<Item> it = itens.iterator();
@@ -260,17 +306,19 @@ public class Bomberman extends Jogo {
             boolean coberto = b instanceof BlocoDestrutivel;
 
             if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && !(item instanceof Portal)) {
-        item.ativarPowerUp(jogador);
-        if (item instanceof PowerUpTemporizado p) {
-            for (PowerUpTemporizado ativo : powerUpsAtivos) {
-                if (ativo.getClass() == item.getClass()) {
-                    ativo.reiniciarTempo();
+                item.ativarPowerUp(jogador);
+                somPowerUp.setSom(Sons.SelecionarSom.SOMPOWERUP);
+                somPowerUp.reproduzir();
+                if (item instanceof PowerUpTemporizado p) {
+                    for (PowerUpTemporizado ativo : powerUpsAtivos) {
+                        if (ativo.getClass() == item.getClass()) {
+                            ativo.reiniciarTempo();
+                        }
+                    }
+                    powerUpsAtivos.add(p);
                 }
-            }
-            powerUpsAtivos.add(p);
-        }
-        it.remove();
-            } else if(!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && item instanceof Portal) {
+                it.remove();
+            } else if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && item instanceof Portal) {
                 faseAtual = item.passarFase(faseAtual);
                 fasePassada = true;
                 it.remove();
@@ -291,17 +339,18 @@ public class Bomberman extends Jogo {
         bomba.add(jogador.colocarBomba());
     }
 
+    // ADICIONADO: conta o tempo dos power-ups temporizados e desativa os que acabaram
     private void atualizarPowerUps() {
-    Iterator<PowerUpTemporizado> it = powerUpsAtivos.iterator();
-    while (it.hasNext()) {
-        PowerUpTemporizado p = it.next();
-        p.atualizar();
-        if (p.acabou()) {
-            p.desativarPowerUp(jogador);
-            it.remove();
+        Iterator<PowerUpTemporizado> it = powerUpsAtivos.iterator();
+        while (it.hasNext()) {
+            PowerUpTemporizado p = it.next();
+            p.atualizar();
+            if (p.acabou()) {
+                p.desativarPowerUp(jogador);
+                it.remove();
+            }
         }
     }
-}
 
     // também conta o centro de uma explosão ainda visível: enquanto o fogo
     // da bomba está na tela, não dá para colocar outra bomba no mesmo lugar
@@ -352,6 +401,7 @@ public class Bomberman extends Jogo {
         }
     }
 
+    // ADICIONADO: move os inimigos (atualizar(mapa, jogador)) e faz o chefão atacar em cruz
     private void atualizarInimigos() {
         for (Inimigo inimigo : inimigos) {
             if (inimigo instanceof InimigoChefao chefao) {
@@ -369,7 +419,7 @@ public class Bomberman extends Jogo {
     // confere quem está no fogo das explosões visíveis:
     // - jogador: perde 1 vida (o Jogador ignora o dano enquanto estiver invencível)
     // - inimigo: sai do jogo e o jogador ganha PONTOS_POR_INIMIGO
-    // Atualizei o loop dos inimigos para que o chefão use receberDano() (ativando a invencibilidade e o piscar) em vez de morrer num golpe só
+    // ADICIONADO: o chefão usa receberDano() (invencibilidade e piscar) em vez de morrer num golpe só
     private void verificarDanoDasExplosoes() {
         if (explosoes.isEmpty()) {
             return;
@@ -389,12 +439,13 @@ public class Bomberman extends Jogo {
                     }
                 }
             } else if (estaNoFogo(inimigo)) {
-                it.remove();
+                it.remove();    // saiu da lista = derrotado uma vez só
                 jogador.ganharPontos(PONTOS_POR_INIMIGO);
             }
         }
     }
 
+    // ADICIONADO: fogo que vem das bombas do jogador (a cruz do próprio chefão não o machuca)
     private boolean estaNoFogoDoJogador(ObjetoJogo alvo) {
         for (Explosao explosao : explosoes) {
             if (explosao instanceof ExplosaoCruzChefao) {
@@ -524,7 +575,7 @@ public class Bomberman extends Jogo {
     }
 
     private void gerarPowerUps() {
-        final double PROB_POWERUP = 0.8;
+        final double PROB_POWERUP = 0.08;
         final int SOBRA = Bloco.TAMANHO -  Item.TAMANHO;
         Random random = new Random();
         Random randomTipo = new Random();
@@ -536,8 +587,7 @@ public class Bomberman extends Jogo {
                 if (b instanceof BlocoDestrutivel
                         && b != null
                         && random.nextDouble() < PROB_POWERUP) {
-                    int limiteProPortal = 4;
-                    switch (randomTipo.nextInt(limiteProPortal)) {
+                    switch (randomTipo.nextInt(4)) {
                         case 0 -> {
                             Item  item = new MaisAlcance(b.getX() + SOBRA / 2,
                                     (b.getY() + SOBRA / 2) - Hud.espacoHud,
@@ -572,27 +622,29 @@ public class Bomberman extends Jogo {
         }
     }
 
+    // ADICIONADO: esconde o portal sob uma caixa destrutível que não tenha power-up
     public void gerarPortal() {
         List<int[]> possiveisLocais = new ArrayList<>();
         Random random = new Random();
         for (int l = 0; l < Mapa.LINHAS; l++) {
             for (int c = 0; c < Mapa.COLUNAS; c++) {
-                if (mapa.getBloco(l,c) instanceof BlocoDestrutivel && !temPowerUp(l,c)) {
-                    possiveisLocais.add(new int[]{l,c});
+                if (mapa.getBloco(l, c) instanceof BlocoDestrutivel && !temPowerUp(l, c)) {
+                    possiveisLocais.add(new int[]{l, c});
                 }
             }
         }
         if (possiveisLocais.isEmpty()) return;
 
         int[] aleatorioSelecionado = possiveisLocais.get(random.nextInt(possiveisLocais.size()));
-        Bloco b = mapa.getBloco(aleatorioSelecionado[0],aleatorioSelecionado[1]);
+        Bloco b = mapa.getBloco(aleatorioSelecionado[0], aleatorioSelecionado[1]);
 
         Item portal = new Portal(b.getX(), b.getY() - Hud.espacoHud, 40, 40);
         portal.setCelula(aleatorioSelecionado[0], aleatorioSelecionado[1]);
         itens.add(portal);
-        System.out.println("Portal gerado na linha: " + aleatorioSelecionado[0] + " coluna: "+ aleatorioSelecionado[1]);
+        System.out.println("Portal gerado na linha: " + aleatorioSelecionado[0] + " coluna: " + aleatorioSelecionado[1]);
     }
 
+    // ADICIONADO
     public boolean temPowerUp(int linha, int coluna) {
         for (Item i : itens) {
             if (i.getLinha() == linha && i.getColuna() == coluna) {
@@ -602,7 +654,7 @@ public class Bomberman extends Jogo {
         return false;
     }
 
-
+    // ADICIONADO: cria hud, telas e sons (antes ficava dentro de inicializar, depois de carregarFase)
     public void carregarRecursos() {
         hud = new Hud();
         pausa = new Pausa();
@@ -610,5 +662,6 @@ public class Bomberman extends Jogo {
         gameOver = new GameOver();
         musica = new Sons();
         somExplosao = new Sons();
+        somPowerUp = new Sons();
     }
 }

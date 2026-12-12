@@ -1,10 +1,18 @@
 {
   "nome": "Fase 3",
-  "imagemFundo": "/imagens/mapaDark.jpeg",
+  "imagemFundo": "/imagens/mapaLaboratorio.jpeg",
   "blocoFixo": "/imagens/blocoFixo3.png",
   "blocoDestrutivel": "/imagens/blocoDestrutivelFase3.png",
-  "jogador": { "linha": 1, "coluna": 1 },
+  "centroLivre": true,
+  "jogador": {
+    "linha": 1,
+    "coluna": 1
+  },
   "inimigos": [
-    { "tipo": "perseguidor", "linha": 13, "coluna": 13 }
+    {
+      "tipo": "chefao",
+      "linha": 6,
+      "coluna": 6
+    }
   ]
 }

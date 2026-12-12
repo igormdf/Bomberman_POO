@@ -2,9 +2,16 @@
   "nome": "Fase 1",
   "imagemFundo": "/imagens/background15x15.png",
   "blocoFixo": "/imagens/blocoFixo.png",
-  "blocoDestrutivel": "/imagens/blocoDestrutivel.png",
-  "jogador": { "linha": 1, "coluna": 1 },
+  "blocoDestrutivel": "/imagens/blocoDestrutivelFase1.png",
+  "jogador": {
+    "linha": 1,
+    "coluna": 1
+  },
   "inimigos": [
-    { "tipo": "perseguidor", "linha": 13, "coluna": 13 }
+    {
+      "tipo": "perseguidor",
+      "linha": 13,
+      "coluna": 13
+    }
   ]
 }

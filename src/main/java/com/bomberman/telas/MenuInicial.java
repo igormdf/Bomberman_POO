@@ -9,6 +9,8 @@ import java.io.IOException;
 
 public class MenuInicial {
 
+    private int opcaoSelecionada = 1;
+
     private BufferedImage imagem;
     public MenuInicial() {
         carregarImagem();
@@ -28,18 +30,18 @@ public class MenuInicial {
         g.drawImage(imagem,0,0, larguraMenu,alturaMenu, null);
         //Titulo do menu inicial
         g.setStroke(new BasicStroke(5));
-        g.setColor(new Color(0x34EE85));
+        g.setColor(new Color(0x19BFC7));
         g.fillRect(larguraMenu / 2 - 210, 50, 435, 80);
         g.setColor(Color.BLACK);
 
         g.drawRect(larguraMenu / 2 - 210, 50, 435, 80);
-        g.setFont(new Font("Titulo", Font.ITALIC, 30));
-        g.drawString("BOMBERMAN of FidiHUGO", larguraMenu / 2 - 180, 103);
-        g.drawString("BOMBERMAN of FidiHUGO", larguraMenu / 2 - 180, 97);
-        g.drawString("BOMBERMAN of FidiHUGO", larguraMenu / 2 - 183, 100);
-        g.drawString("BOMBERMAN of FidiHUGO", larguraMenu / 2 - 177, 100);
-        g.setColor(Color.GREEN);
-        g.drawString("BOMBERMAN of FidiHUGO", larguraMenu / 2 - 180, 100);
+        g.setFont(new Font("Titulo", Font.ITALIC, 50));
+        g.drawString("BOMBERMAN", larguraMenu / 2 - 155, 113);
+        g.drawString("BOMBERMAN", larguraMenu / 2 - 155, 107);
+        g.drawString("BOMBERMAN", larguraMenu / 2 - 158, 110);
+        g.drawString("BOMBERMAN", larguraMenu / 2 - 153, 110);
+        g.setColor(new Color(0xF30505));
+        g.drawString("BOMBERMAN", larguraMenu / 2 - 155, 110);
 
         //Menu de inicio
         int tamanhoOpcoes = 320;
@@ -55,9 +57,26 @@ public class MenuInicial {
 
 
         g.setColor(Color.YELLOW);
-        g.setFont(new Font("Arial", Font.BOLD, 20));
-        g.drawString("COMEÇAR", larguraMenu / 2 - 50, alturaMenu / 2);
-        g.setFont(new Font("Arial", Font.BOLD, 10));
-        g.drawString("(pressione ENTER)", larguraMenu / 2 - 45, alturaMenu / 2 + 13);
+        g.setFont(new Font("Arial", Font.BOLD, 40));
+        g.drawString("COMEÇAR", larguraMenu / 2 - 100, alturaMenu / 2 - 30);
+        g.drawString("SAIR", larguraMenu / 2 - 50, alturaMenu / 2 + 80);
+
+        g.setStroke(new BasicStroke(2));
+        switch (opcaoSelecionada) {
+            case 1 -> {
+        g.drawRect(larguraMenu / 2 - 110, alturaMenu / 2 - 70, 220, 50);
+
+            }
+            case 2 -> {
+                g.drawRect(larguraMenu / 2 - 60, alturaMenu / 2 + 40, 110, 50);
+            }
+        }
+    }
+
+    public void setOpcaoSelecionada(int opcaoSelecionada) {
+        this.opcaoSelecionada = opcaoSelecionada;
+    }
+    public int getOpcaoSelecionada() {
+        return opcaoSelecionada;
     }
 }
