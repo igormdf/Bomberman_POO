@@ -31,7 +31,7 @@ public class Bomberman extends Jogo {
     boolean enterAnterior;
     private Mapa mapa;
     private Hud hud;
-    private Jogador jogador;
+    private List<Jogador> jogador = new ArrayList<>();
     private Estado estado;
     private MenuInicial menu;
     private InimigoPerseguidor inimigoPerseguidor;
@@ -68,11 +68,15 @@ public class Bomberman extends Jogo {
 
         hud.resetTempo();   // ADICIONADO
         mapa = new Mapa(fase);
-            jogador = new Jogador(
+        if (jogador.isEmpty()) {
+            jogador.add(new Jogador(
                     fase.jogador().coluna() * Bloco.TAMANHO,
                     fase.jogador().linha() * Bloco.TAMANHO,
-                    5, 5, 40, 40);
-
+                    5, 5, 40, 40));
+        } else {
+            jogador.get(0).setX(fase.jogador().coluna() * Bloco.TAMANHO);
+            jogador.get(0).setY(fase.jogador().linha() * Bloco.TAMANHO + Hud.espacoHud);
+        }
         for (Fase.InimigoFase i : fase.inimigos()) {
             if ("perseguidor".equals(i.tipo())) {
                 inimigoPerseguidor = new InimigoPerseguidor(
@@ -84,6 +88,9 @@ public class Bomberman extends Jogo {
         explosoes.clear();
         inimigos.clear();
         itens.clear();
+        for (PowerUpTemporizado p : powerUpsAtivos) {
+            p.desativarPowerUp(jogador.get(0));
+        }
         powerUpsAtivos.clear();   // ADICIONADO
 
         for (Fase.InimigoFase i : fase.inimigos()) {
@@ -159,10 +166,26 @@ public class Bomberman extends Jogo {
         switch (estado) {
             case EMJOGO -> {
                 ticks++;
-                if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAFASE1) {
-                    musica.setSom(Sons.SelecionarSom.MUSICAFASE1);
-                    musica.tocarTrilha();
-                } else musica.retomar();
+                switch (faseAtual) {
+                    case 1 -> {
+                        if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAFASE1) {
+                            musica.setSom(Sons.SelecionarSom.MUSICAFASE1);
+                            musica.tocarTrilha();
+                        } else musica.retomar();
+                    }
+                    case 2 -> {
+                        if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAFASE2) {
+                            musica.setSom(Sons.SelecionarSom.MUSICAFASE2);
+                            musica.tocarTrilha();
+                        } else musica.retomar();
+                    }
+                    case 3 -> {
+                        if (musica.tocandoOque() != Sons.SelecionarSom.MUSICABOSS) {
+                            musica.setSom(Sons.SelecionarSom.MUSICABOSS);
+                            musica.tocarTrilha();
+                        } else musica.retomar();
+                    }
+                }
 
                 boolean n = teclasPressionadas.get(KeyEvent.VK_N);
                 if (n && !teclaNJaTratada) {
@@ -173,7 +196,7 @@ public class Bomberman extends Jogo {
                 teclaNJaTratada = n;
 
                 movimentarJogador();
-                jogador.atualizar();
+                jogador.get(0).atualizar();
 
                 atualizarInimigos();   // ADICIONADO (no lugar do loop simples de inimigo.atualizar())
 
@@ -190,9 +213,9 @@ public class Bomberman extends Jogo {
                     estado = Estado.PAUSA;
                 }
                 if (hud.tempoEsgotado()) {
-                    jogador.setVida(0);
+                    jogador.get(0).setVida(0);
                 }
-                if (jogador.getVida() <= 0) {
+                if (jogador.get(0).getVida() <= 0) {
                     estado = Estado.GAMEOVER;
                 }
             }
@@ -241,7 +264,7 @@ public class Bomberman extends Jogo {
             case EMJOGO -> {
                 mapa.desenhar(g);
                 desenharItens(g);
-                jogador.desenhar(g);
+                jogador.get(0).desenhar(g);
 
                 for (Explosao explosao : explosoes) {
                     explosao.desenhar(g);
@@ -256,7 +279,7 @@ public class Bomberman extends Jogo {
 
 
 
-                hud.deseharEstatisticas(g, ticks, jogador);
+                hud.deseharEstatisticas(g, ticks, jogador.get(0));
             }
             case MENU -> menu.desenharInicial(g);
 
@@ -275,12 +298,12 @@ public class Bomberman extends Jogo {
                 for (Bomba bomba : bomba) {
                     bomba.desenhar(g);
                 }
-                jogador.desenhar(g);
+                jogador.get(0).desenhar(g);
                 // ADICIONADO: inimigos continuam visíveis (parados) na pausa
                 for (Inimigo inimigo : inimigos) {
                     inimigo.desenhar(g);
                 }
-                hud.deseharEstatisticas(g, ticks, jogador);
+                hud.deseharEstatisticas(g, ticks, jogador.get(0));
 
                 pausa.desenharPausa(g);
             }
@@ -305,8 +328,8 @@ public class Bomberman extends Jogo {
             Bloco b = mapa.getBloco(item.getLinha(), item.getColuna());
             boolean coberto = b instanceof BlocoDestrutivel;
 
-            if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && !(item instanceof Portal)) {
-                item.ativarPowerUp(jogador);
+            if (!coberto && jogador.get(0).coleta(jogador.get(0).getX(), jogador.get(0).getY(), item) && !(item instanceof Portal)) {
+                item.ativarPowerUp(jogador.get(0));
                 somPowerUp.setSom(Sons.SelecionarSom.SOMPOWERUP);
                 somPowerUp.reproduzir();
                 if (item instanceof PowerUpTemporizado p) {
@@ -318,7 +341,7 @@ public class Bomberman extends Jogo {
                     powerUpsAtivos.add(p);
                 }
                 it.remove();
-            } else if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && item instanceof Portal) {
+            } else if (!coberto && jogador.get(0).coleta(jogador.get(0).getX(), jogador.get(0).getY(), item) && item instanceof Portal) {
                 faseAtual = item.passarFase(faseAtual);
                 fasePassada = true;
                 it.remove();
@@ -330,13 +353,13 @@ public class Bomberman extends Jogo {
     }
 
     private void tentarColocarBomba() {
-        if (jogador.getBombasAtivadas() >= jogador.getMaxbombas()) {
+        if (jogador.get(0).getBombasAtivadas() >= jogador.get(0).getMaxbombas()) {
             return;
         }
-        if (existeBombaEm(jogador.getLinha(), jogador.getColuna())) {
+        if (existeBombaEm(jogador.get(0).getLinha(), jogador.get(0).getColuna())) {
             return;
         }
-        bomba.add(jogador.colocarBomba());
+        bomba.add(jogador.get(0).colocarBomba());
     }
 
     // ADICIONADO: conta o tempo dos power-ups temporizados e desativa os que acabaram
@@ -346,7 +369,7 @@ public class Bomberman extends Jogo {
             PowerUpTemporizado p = it.next();
             p.atualizar();
             if (p.acabou()) {
-                p.desativarPowerUp(jogador);
+                p.desativarPowerUp(jogador.get(0));
                 it.remove();
             }
         }
@@ -377,7 +400,7 @@ public class Bomberman extends Jogo {
             e.atualizar();
             if (e.terminou()) {
                 it.remove();
-                jogador.bombaTerminou();
+                jogador.get(0).bombaTerminou();
             }
         }
     }
@@ -408,10 +431,12 @@ public class Bomberman extends Jogo {
                 chefao.atualizar();
                 if (chefao.isAtaqueCruzPendente()) {
                     adicionarExplosao(new ExplosaoCruzChefao(chefao, mapa, bomba));
+                    somExplosao.setSom(Sons.SelecionarSom.SOMBOMBA);
+                    somExplosao.reproduzir();
                     chefao.consumirAtaqueCruz();
                 }
             } else {
-                inimigo.atualizar(mapa, jogador);
+                inimigo.atualizar(mapa, jogador.get(0));
             }
         }
     }
@@ -424,8 +449,8 @@ public class Bomberman extends Jogo {
         if (explosoes.isEmpty()) {
             return;
         }
-        if (estaNoFogo(jogador)) {
-            jogador.levarDano();
+        if (estaNoFogo(jogador.get(0))) {
+            jogador.get(0).levarDano();
         }
         Iterator<Inimigo> it = inimigos.iterator();
         while (it.hasNext()) {
@@ -435,12 +460,12 @@ public class Bomberman extends Jogo {
                     chefao.receberDano();
                     if (chefao.getVida() <= 0) {
                         it.remove();
-                        jogador.ganharPontos(1500);
+                        jogador.get(0).ganharPontos(1500);
                     }
                 }
             } else if (estaNoFogo(inimigo)) {
                 it.remove();    // saiu da lista = derrotado uma vez só
-                jogador.ganharPontos(PONTOS_POR_INIMIGO);
+                jogador.get(0).ganharPontos(PONTOS_POR_INIMIGO);
             }
         }
     }
@@ -500,24 +525,24 @@ public class Bomberman extends Jogo {
         // anda em um eixo por vez, como no Bomberman: horizontal tem prioridade
         if (dirX != 0) {
             moverHorizontal(dirX);
-            if (dirX < 0) jogador.andarEsquerda();
-            else jogador.andarDireita();
+            if (dirX < 0) jogador.get(0).andarEsquerda();
+            else jogador.get(0).andarDireita();
         } else if (dirY != 0) {
             moverVertical(dirY);
-            if (dirY < 0) jogador.andarCima();
-            else jogador.andarBaixo();
+            if (dirY < 0) jogador.get(0).andarCima();
+            else jogador.get(0).andarBaixo();
         } else {
-            jogador.parar();
+            jogador.get(0).parar();
         }
     }
 
     private void moverHorizontal(int dir) {
-        double x = jogador.getX();
-        double y = jogador.getY();
-        double novoX = x + dir * jogador.getVelX();
+        double x = jogador.get(0).getX();
+        double y = jogador.get(0).getY();
+        double novoX = x + dir * jogador.get(0).getVelX();
 
         if (!bloqueadoJogador(novoX, y)) {
-            jogador.setX(novoX);
+            jogador.get(0).setX(novoX);
             return;
         }
 
@@ -526,20 +551,20 @@ public class Bomberman extends Jogo {
         double yAlinhado = alinharComGrade(y, Hud.espacoHud);
         if (yAlinhado != y && Math.abs(yAlinhado - y) <= TOLERANCIA_QUINA
                 && !bloqueadoJogador(novoX, yAlinhado)) {
-            double passo = Math.signum(yAlinhado - y) * Math.min(Math.abs(yAlinhado - y), jogador.getVelY());
+            double passo = Math.signum(yAlinhado - y) * Math.min(Math.abs(yAlinhado - y), jogador.get(0).getVelY());
             if (!bloqueadoJogador(x, y + passo)) {
-                jogador.setY(y + passo);
+                jogador.get(0).setY(y + passo);
             }
         }
     }
 
     private void moverVertical(int dir) {
-        double x = jogador.getX();
-        double y = jogador.getY();
-        double novoY = y + dir * jogador.getVelY();
+        double x = jogador.get(0).getX();
+        double y = jogador.get(0).getY();
+        double novoY = y + dir * jogador.get(0).getVelY();
 
         if (!bloqueadoJogador(x, novoY)) {
-            jogador.setY(novoY);
+            jogador.get(0).setY(novoY);
             return;
         }
         // bateu numa pedra: se estiver quase alinhado com um corredor,
@@ -547,9 +572,9 @@ public class Bomberman extends Jogo {
         double xAlinhado = alinharComGrade(x, 0);
         if (xAlinhado != x && Math.abs(xAlinhado - x) <= TOLERANCIA_QUINA
                 && !bloqueadoJogador(xAlinhado, novoY)) {
-            double passo = Math.signum(xAlinhado - x) * Math.min(Math.abs(xAlinhado - x), jogador.getVelX());
+            double passo = Math.signum(xAlinhado - x) * Math.min(Math.abs(xAlinhado - x), jogador.get(0).getVelX());
             if (!bloqueadoJogador(x + passo, y)) {
-                jogador.setX(x + passo);
+                jogador.get(0).setX(x + passo);
             }
         }
     }
@@ -562,12 +587,12 @@ public class Bomberman extends Jogo {
     // bomba ainda não explodida. A bomba que está embaixo dele (acabou de colocar)
     // deixa ele sair; só depois que ele sai completamente ela vira obstáculo.
     private boolean bloqueadoJogador(double x, double y) {
-        if (jogador.colidir(x, y, mapa)) {
+        if (jogador.get(0).colidir(x, y, mapa)) {
             return true;
         }
         for (Bomba b : bomba) {
-            if (b.bloqueia(jogador.getX(), jogador.getY(), x, y,
-                    jogador.getLargura(), jogador.getAltura())) {
+            if (b.bloqueia(jogador.get(0).getX(), jogador.get(0).getY(), x, y,
+                    jogador.get(0).getLargura(), jogador.get(0).getAltura())) {
                 return true;
             }
         }
