@@ -1,6 +1,5 @@
 package com.bomberman;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 import java.util.*;
@@ -26,7 +25,10 @@ public class Bomberman extends Jogo {
     List<Inimigo> inimigos = new ArrayList<>();
     List<Item> itens = new ArrayList<>();
     int ticks;
-    boolean escTelaAnterior;
+    boolean escAnterior;
+    boolean upAnterior;
+    boolean downAnterior;
+    boolean enterAnterior;
     private Mapa mapa;
     private Hud hud;
     private Jogador jogador;
@@ -39,6 +41,7 @@ public class Bomberman extends Jogo {
 
     private Sons musica;
     private Sons somExplosao;
+    private Sons somPowerUp;
 
     private int musicaAtual;
 
@@ -65,10 +68,10 @@ public class Bomberman extends Jogo {
 
         hud.resetTempo();   // ADICIONADO
         mapa = new Mapa(fase);
-        jogador = new Jogador(
-                fase.jogador().coluna() * Bloco.TAMANHO,
-                fase.jogador().linha() * Bloco.TAMANHO,
-                5, 5, 40, 40);
+            jogador = new Jogador(
+                    fase.jogador().coluna() * Bloco.TAMANHO,
+                    fase.jogador().linha() * Bloco.TAMANHO,
+                    5, 5, 40, 40);
 
         for (Fase.InimigoFase i : fase.inimigos()) {
             if ("perseguidor".equals(i.tipo())) {
@@ -131,13 +134,28 @@ public class Bomberman extends Jogo {
         teclasPressionadas.put(KeyEvent.VK_ENTER, false);
         teclasPressionadas.put(KeyEvent.VK_ESCAPE, false);
         teclasPressionadas.put(KeyEvent.VK_N, false);   // TESTE: troca de fase(Atalho)
+        teclasPressionadas.put(KeyEvent.VK_UP, false);
+        teclasPressionadas.put(KeyEvent.VK_DOWN, false);
     }
 
     @Override
     public void atualizar() {
         boolean esc = teclasPressionadas.get(KeyEvent.VK_ESCAPE);
-        boolean escJaPressionado = esc && !escTelaAnterior;
-        escTelaAnterior = esc;
+        boolean escJaPressionado = esc && !escAnterior;
+        escAnterior = esc;
+
+        boolean up = teclasPressionadas.get(KeyEvent.VK_UP);
+        boolean upJaPressionado = up && !upAnterior;
+        upAnterior = up;
+
+        boolean down = teclasPressionadas.get(KeyEvent.VK_DOWN);
+        boolean downJaPressionado = down && !downAnterior;
+        downAnterior = down;
+
+        boolean enter = teclasPressionadas.get(KeyEvent.VK_ENTER);
+        boolean enterJaPressionado = enter && !enterAnterior;
+        enterAnterior = enter;
+
         switch (estado) {
             case EMJOGO -> {
                 ticks++;
@@ -184,13 +202,20 @@ public class Bomberman extends Jogo {
                     musica.setSom(Sons.SelecionarSom.MUSICAMENU);
                     musica.tocarTrilha();
                 }
-
-                if (teclasPressionadas.get(KeyEvent.VK_ENTER)) {
+                if (upJaPressionado) {
+                    menu.setOpcaoSelecionada(menu.getOpcaoSelecionada() % 2 + 1);
+                }
+                if (downJaPressionado) {
+                    menu.setOpcaoSelecionada(menu.getOpcaoSelecionada() % 2 + 1);
+                }
+                if (menu.getOpcaoSelecionada() == 1 && enterJaPressionado) {
                     estado = Estado.EMJOGO;
                     faseAtual = 1;
                     carregarFase(faseAtual);
                 }
-
+                if (menu.getOpcaoSelecionada() == 2 && enterJaPressionado) {
+                    System.exit(0);
+                }
 
             }
             case PAUSA -> {
@@ -282,6 +307,8 @@ public class Bomberman extends Jogo {
 
             if (!coberto && jogador.coleta(jogador.getX(), jogador.getY(), item) && !(item instanceof Portal)) {
                 item.ativarPowerUp(jogador);
+                somPowerUp.setSom(Sons.SelecionarSom.SOMPOWERUP);
+                somPowerUp.reproduzir();
                 if (item instanceof PowerUpTemporizado p) {
                     for (PowerUpTemporizado ativo : powerUpsAtivos) {
                         if (ativo.getClass() == item.getClass()) {
@@ -635,5 +662,6 @@ public class Bomberman extends Jogo {
         gameOver = new GameOver();
         musica = new Sons();
         somExplosao = new Sons();
+        somPowerUp = new Sons();
     }
 }
