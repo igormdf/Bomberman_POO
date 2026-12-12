@@ -7,7 +7,7 @@ public class BlocoFixo extends Bloco {
 
     private static BufferedImage IMAGEM = carregarImagem("/imagens/blocoFixo.png");
 
-    // se não for nula, este bloco usa esta imagem em vez da IMAGEM da fase
+    // se não for nula, este bloco usa esta imagem em vez da imagem da fase
     private BufferedImage imagemPropria;
 
     public BlocoFixo(int linha, int coluna) {
