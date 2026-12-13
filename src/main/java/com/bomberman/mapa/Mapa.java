@@ -51,7 +51,7 @@ public class Mapa {
     }
 
     private void gerarBlocos() {
-        double chanceCaixa = centroLivre ? 0.15 : CHANCE_BLOCO_DESTRUTIVEL;
+        double chanceCaixa = centroLivre ? 0.20 : CHANCE_BLOCO_DESTRUTIVEL;
 
         for (int linha = 0; linha < LINHAS; linha++) {
             for (int coluna = 0; coluna < COLUNAS; coluna++) {

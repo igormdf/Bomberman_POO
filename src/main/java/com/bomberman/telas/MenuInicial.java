@@ -95,19 +95,33 @@ public class MenuInicial {
             g.drawRect(botaoX, botaoY, botaoLargura, botaoAltura);
 
             // SETA ESQUERDA
+            g.setStroke(new BasicStroke(2));
             g.setColor(amarelo);
             g.fillPolygon(
                     new int[]{130, 150, 130},
                     new int[]{370, 387, 405},
                     3
             );
+            g.setColor(Color.BLACK);
+            g.drawPolygon(
+                    new int[]{130, 150, 130},
+                    new int[]{370, 387, 405},
+                    3);
 
             // SETA DIREITA
+            g.setColor(Color.YELLOW);
             g.fillPolygon(
                     new int[]{470, 450, 470},
                     new int[]{370, 387, 405},
                     3
             );
+            g.setColor(Color.BLACK);
+            g.drawPolygon(
+                    new int[]{470, 450, 470},
+                    new int[]{370, 387, 405},
+                    3
+            );
+
         }
 
         // TEXTO COMEÇAR
@@ -119,9 +133,8 @@ public class MenuInicial {
         if (opcaoSelecionada == 2) {
             g.setColor(amarelo);
             g.setStroke(new BasicStroke(5));
-            g.drawRect(235, 475, 130, 65);
-            g.setStroke(new BasicStroke(1));
-            g.setColor(vermelho);
+            g.fillRect(235, 475, 130, 65);
+            g.setColor(Color.BLACK);
             g.drawRect(235, 475, 130, 65);
         }
 
