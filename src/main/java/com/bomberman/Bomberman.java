@@ -20,10 +20,7 @@ import com.bomberman.mapa.BlocoDestrutivel;
 import com.bomberman.mapa.CarregadorDeFase;
 import com.bomberman.mapa.Fase;
 import com.bomberman.mapa.Mapa;
-import com.bomberman.telas.GameOver;
-import com.bomberman.telas.Hud;
-import com.bomberman.telas.MenuInicial;
-import com.bomberman.telas.Pausa;
+import com.bomberman.telas.*;
 
 public class Bomberman extends Jogo {
 
@@ -44,8 +41,10 @@ public class Bomberman extends Jogo {
     private List<Jogador> jogadores = new ArrayList<>();
     private Estado estado;
     private MenuInicial menu;
+    private Vitoria vitoria;
     private InimigoPerseguidor inimigoPerseguidor;
     private GameOver gameOver;
+    private Transicao transicao;
     private Pausa pausa;
     private List<Item> portais = new ArrayList<>();
 
@@ -77,6 +76,7 @@ public class Bomberman extends Jogo {
 
         hud.resetTempo();   // ADICIONADO
         mapa = new Mapa(fase);
+
         if (jogadores.isEmpty()) {
             jogadores.add(new Jogador(
                     fase.jogador().coluna() * Bloco.TAMANHO,
@@ -193,7 +193,7 @@ public class Bomberman extends Jogo {
                             musica.setSom(Sons.SelecionarSom.MUSICAFASE2);
                             musica.tocarTrilha();
                         } else musica.retomar();
-                        if (jogadores.get(0).getPontos() >= 800 && portais.isEmpty()) {
+                        if (jogadores.get(0).getPontos() >= 600 && portais.isEmpty()) {
                             gerarPortal();
                         }
                     }
@@ -207,7 +207,9 @@ public class Bomberman extends Jogo {
 
                 boolean n = teclasPressionadas.get(KeyEvent.VK_N);
                 if (n && !teclaNJaTratada) {
-                    faseAtual = faseAtual % TOTAL_FASES + 1;
+                    if (faseAtual == 3) {
+                        estado = Estado.VITORIA;
+                    } else faseAtual = faseAtual % TOTAL_FASES + 1;
 
                     carregarFase(faseAtual);
                 }
@@ -288,6 +290,13 @@ public class Bomberman extends Jogo {
             case PAUSA -> {
                 desenharEmJogo(g);
                 pausa.desenharPausa(g);
+            }
+            case VITORIA -> {
+                vitoria.desenharTelaVitoria(g);
+            }
+            case TRANSICAO -> {
+                desenharEmJogo(g);
+                transicao.desenharTransicao(g);
             }
         }
     }
@@ -731,7 +740,7 @@ public class Bomberman extends Jogo {
             }
         }
         if (possiveisLocais.isEmpty()) {
-            Item portal = new Portal(40,40 + Hud.espacoHud, 40, 40);
+            Item portal = new Portal(40,40, 40, 40);
             portal.setCelula(1, 1);
             portais.add(portal);
             return;
@@ -762,7 +771,9 @@ public class Bomberman extends Jogo {
         hud = new Hud();
         pausa = new Pausa();
         menu = new MenuInicial();
+        vitoria = new Vitoria();
         gameOver = new GameOver();
+        transicao = new Transicao();
         musica = new Sons();
         somExplosao = new Sons();
         somPowerUp = new Sons();
