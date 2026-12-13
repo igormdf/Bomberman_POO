@@ -458,9 +458,47 @@ public class Bomberman extends Jogo {
                     chefao.consumirAtaqueCruz();
                 }
             } else {
+
+                double xAntes = inimigo.getX();
+                double yAntes = inimigo.getY();
+
                 inimigo.atualizar(mapa, jogadores.get(0));
+
+                // ADICIONADO: a bomba também é obstáculo para o inimigo. Se ele entrou numa
+                // bomba, volta para onde estava e passa a andar no sentido contrário
+                if (bombaBloqueia(xAntes, yAntes, inimigo)) {
+                    inimigo.setX(xAntes);
+                    inimigo.setY(yAntes);
+                    inimigo.setDirecaoAtual(direcaoOposta(inimigo.getDirecaoAtual()));
+                }
             }
         }
+    }
+
+    // alguma bomba (ainda não explodida) impede o inimigo de ir de
+    // (xAntes, yAntes) até onde ele está agora Reaproveita Bomba.bloqueia(), o mesmo
+    // teste do jogador: se a bomba nasceu em cima do inimigo, ele consegue sair dela,
+    // mas não consegue voltar; bomba que já explodiu não bloqueia.
+    private boolean bombaBloqueia(double xAntes, double yAntes, Inimigo inimigo) {
+        for (Bomba b : bomba) {
+            if (b.bloqueia(xAntes, yAntes, inimigo.getX(), inimigo.getY(),
+                    inimigo.getLargura(), inimigo.getAltura())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // direção contrária (CIMA <-> BAIXO, ESQUERDA <-> DIREITA),
+    // usando as constantes públicas de Inimigo
+    private static int direcaoOposta(int direcao) {
+        return switch (direcao) {
+            case Inimigo.CIMA -> Inimigo.BAIXO;
+            case Inimigo.BAIXO -> Inimigo.CIMA;
+            case Inimigo.ESQUERDA -> Inimigo.DIREITA;
+            case Inimigo.DIREITA -> Inimigo.ESQUERDA;
+            default -> Inimigo.NAO_COLIDE;
+        };
     }
 
     // confere quem está no fogo das explosões visíveis:
