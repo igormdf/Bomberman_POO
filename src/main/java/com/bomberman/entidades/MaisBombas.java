@@ -38,4 +38,7 @@ public class MaisBombas extends ItemTemporizado {
     protected void removerEfeito(Jogador jogador) {
         jogador.setMaxbombas(jogador.getMaxbombas() - bombasExtras);
     }
+    public BufferedImage exibirNoHud() {
+        return imagem;
+    }
 }

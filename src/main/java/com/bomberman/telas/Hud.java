@@ -1,11 +1,11 @@
 package com.bomberman.telas;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.Graphics2D;
+import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.Iterator;
+import java.util.List;
 
+import com.bomberman.entidades.ItemTemporizado;
 import com.bomberman.entidades.Jogador;
 import com.bomberman.mapa.Mapa;
 
@@ -24,6 +24,7 @@ public class Hud {
         perfil = jogador.getPerfil();
         int jogadorPontos = jogador.getPontos();
         int jogadorVida = jogador.getVida();
+        int jogadorBombas = jogador.getMaxbombas() - jogador.getBombasAtivadas();
 
         if (ticks % 60 == 0 && segundos > 0) {
             segundos--;
@@ -33,7 +34,7 @@ public class Hud {
             }
         }
         //Fundo do Hud
-        g.setColor(new Color(0x0D1A23));
+        g.setColor(new Color(0x000102));
         g.fillRect(0, 0, Mapa.LARGURA, Hud.espacoHud);
 
         //Fonte
@@ -42,10 +43,11 @@ public class Hud {
         //Desenhando cronometro e contador de pontos
         g.setColor(Color.YELLOW);
         g.drawString("Pontuação: " + jogadorPontos,10, 20);
-        g.drawString(String.format("Tempo: %02d:%02d", minutos, segundos), 130, 20);
+        g.drawString(String.format("Tempo: %02d:%02d", minutos, segundos), 145, 20);
 
         //Desenhando contador de vidas e perfil do jogador
         g.drawString("Vidas: " + jogadorVida + "X", 90, 50);
+        g.drawString("Bombas disp. : "+  jogadorBombas, 165, 50);
         g.drawString("Perfil: ", 10, 50);
 
         //Desenhando a imagem do perfil do jogador
@@ -62,6 +64,43 @@ public class Hud {
         g.setColor(Color.BLACK);
         g.setStroke(new BasicStroke(10));
         g.drawRect(0, Hud.espacoHud + 3, Mapa.LARGURA - 5, Mapa.ALTURA - 5);
+        g.setStroke(new BasicStroke(2));
+    }
+
+    public void exibirPowerups(List<ItemTemporizado> powerUps, Graphics2D g) {
+        int espaçamento = 50;
+        int tamanhoIcone = 32;
+        int x = 300;   // onde começa a área de power-ups no HUD
+        int y = 8;     // o tempo restante fica embaixo do ícone (HUD tem 64 px)
+
+        Font fonteAnterior = g.getFont();
+        Color corAnterior = g.getColor();
+        g.setFont(new Font("Arial", Font.BOLD, 12));
+
+        Iterator<ItemTemporizado> it = powerUps.iterator();
+        while (it.hasNext()) {
+            ItemTemporizado item = it.next();
+            if (x + tamanhoIcone > Mapa.LARGURA - 10) break; // não sai do HUD
+
+            // ícone (ou quadrado cinza se não tiver imagem)
+            BufferedImage icone = item.exibirNoHud();
+            if (icone != null) {
+                g.drawImage(icone, x, y, tamanhoIcone, tamanhoIcone, null);
+            }
+            g.setColor(Color.WHITE);
+            g.drawRect(x - 1, y - 1, tamanhoIcone + 1, tamanhoIcone + 1);
+
+            // tempo restante centralizado embaixo do ícone
+            String tempo = item.getFramesRestantes() / 60 + "s";
+            int larguraTexto = g.getFontMetrics().stringWidth(tempo);
+            g.setColor(Color.YELLOW);
+            g.drawString(tempo, x + (tamanhoIcone - larguraTexto) / 2, y + tamanhoIcone + 14);
+
+            x += espaçamento;
+        }
+
+        g.setFont(fonteAnterior);
+        g.setColor(corAnterior);
     }
     public boolean tempoEsgotado() {
         if (minutos <= 0 && segundos <= 0) {
