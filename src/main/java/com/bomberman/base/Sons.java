@@ -11,9 +11,13 @@ public class Sons {
         SEMMUSICA,
         MUSICAMENU,
         MUSICAFASE1,
+        MUSICAFASE2,
+        MUSICABOSS,
         SOMBOMBA,
         SOMPOWERUP
     }
+    float volume = 0.2f;
+    float dB = (float) (20.0 * Math.log10(Math.max(volume, 0.0001f)));
 
     private SelecionarSom somSelecionado;
 
@@ -42,6 +46,10 @@ public class Sons {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/musica_game.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));                    clip = AudioSystem.getClip();
                     clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -52,6 +60,41 @@ public class Sons {
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            case MUSICAFASE2 -> {
+                try {
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaFase2.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
+                    clip = AudioSystem.getClip();
+                    clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            case MUSICABOSS -> {
+                try {
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaBoss.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
+                    clip = AudioSystem.getClip();
+                    clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -64,6 +107,11 @@ public class Sons {
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -74,10 +122,16 @@ public class Sons {
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
             }
+
         }
     }
 
