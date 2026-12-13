@@ -17,6 +17,7 @@ public class InimigoPerseguidor extends Inimigo {
     private final Map<String, Integer> alturaMax = new HashMap<>();
     private String estadoAnimacao = "idle";
     private int frameAtual = 0;
+
     private int contadorFrames = 0;
 
     private List<Integer> direcoesDisponiveis;
@@ -51,7 +52,7 @@ public class InimigoPerseguidor extends Inimigo {
             Map<String, List<Jogador.FrameInfo>> dados = new ObjectMapper()
                     .readValue(json, new TypeReference<>() {});
 
-            BufferedImage spritesheet = ImageIO.read(
+            BufferedImage Sprite = ImageIO.read(
                     getClass().getResource("/imagens/fantasma.png"));
 
             for (String direcao : dados.keySet()) {
@@ -63,7 +64,7 @@ public class InimigoPerseguidor extends Inimigo {
                 for (int i = 0; i < frames.size(); i++) {
                     var frame = frames.get(i);
 
-                    imagens[i] = spritesheet.getSubimage(
+                    imagens[i] = Sprite.getSubimage(
                             frame.x, frame.y, frame.w, frame.h);
 
                     maiorAltura = Math.max(maiorAltura, frame.h);
