@@ -1,10 +1,7 @@
 package com.bomberman.mapa;
-
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 import java.util.List;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
+
 public record Fase(
         String nome,
         String imagemFundo,
@@ -12,7 +9,7 @@ public record Fase(
         String blocoDestrutivel,
         Posicao jogador,
         List<InimigoFase> inimigos,
-        // opcional: true = o espaço 3x3 do meio fica vazio (sem pilares nem caixas)
+        // opcional: true = o espaço 3x3 do meio fica vazio (sem pilares nem caixas), vai ser util na terceira fase para o boss central
         Boolean centroLivre) {
 
     public record Posicao(int linha, int coluna) {}

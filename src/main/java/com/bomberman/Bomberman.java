@@ -260,6 +260,7 @@ public class Bomberman extends Jogo {
             case EMJOGO -> {
                 mapa.desenhar(g);
                 desenharItens(g);
+                jogadores.get(0).desenhar(g);
 
                 for (Explosao explosao : explosoes) {
                     explosao.desenhar(g);
