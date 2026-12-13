@@ -23,14 +23,13 @@ public class Mapa {
     private final Bloco[][] blocos = new Bloco[LINHAS][COLUNAS];
     private final Random random = new Random();
 
-    // mapa padrão (sem JSON): fundo e blocos originais
+
     public Mapa() {
         mapaDesenho();
         gerarBlocos();
     }
 
-    // mapa de uma fase: fundo e sprites dos blocos vêm do JSON,
-    // os blocos continuam sendo gerados na hora por gerarBlocos()
+
     public Mapa(Fase fase) {
         this.centroLivre = Boolean.TRUE.equals(fase.centroLivre());
         carregarBackground(fase.imagemFundo());
