@@ -13,6 +13,7 @@ public class Sons {
         MUSICAFASE1,
         MUSICAFASE2,
         MUSICABOSS,
+        MUSICAGAMEOVER,
         SOMBOMBA,
         SOMPOWERUP
     }
@@ -42,6 +43,9 @@ public class Sons {
     public void carregarSons() {
         switch (somSelecionado) {
             case MUSICAMENU -> {
+                if (clip != null) {
+                    clip.close();
+                }
                 try {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/musica_game.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));                    clip = AudioSystem.getClip();
@@ -55,6 +59,9 @@ public class Sons {
                 }
             }
             case MUSICAFASE1 -> {
+                if (clip != null) {
+                    clip.close();
+                }
                 try {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/musica_fase1.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
@@ -70,6 +77,9 @@ public class Sons {
                 }
             }
             case MUSICAFASE2 -> {
+                if (clip != null) {
+                    clip.close();
+                }
                 try {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaFase2.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
@@ -85,8 +95,29 @@ public class Sons {
                 }
             }
             case MUSICABOSS -> {
+                if (clip != null) {
+                    clip.close();
+            }
                 try {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaBoss.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
+                    clip = AudioSystem.getClip();
+                    clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            case MUSICAGAMEOVER -> {
+                if (clip != null) {
+                    clip.close();
+                }
+                try {
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaGameOver.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
@@ -102,6 +133,9 @@ public class Sons {
             case SEMMUSICA -> clip = null;
 
             case SOMBOMBA -> {
+                if (clip != null) {
+                    clip.close();
+                }
                 try {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/som_explosao.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
@@ -117,6 +151,9 @@ public class Sons {
                 }
             }
             case SOMPOWERUP -> {
+                if (clip != null) {
+                    clip.close();
+                }
                 try {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/power_up.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
