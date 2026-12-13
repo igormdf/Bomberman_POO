@@ -1,6 +1,8 @@
 package com.bomberman.entidades;
 
 
+import java.awt.image.BufferedImage;
+
 public interface PowerUpTemporizado {
 
     void atualizar();
@@ -10,4 +12,6 @@ public interface PowerUpTemporizado {
     void reiniciarTempo();
     
     void desativarPowerUp(Jogador jogador);
+
+    BufferedImage exibirNoHud();
 }

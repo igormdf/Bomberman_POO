@@ -38,4 +38,8 @@ public class MaisAlcance extends ItemTemporizado {
     protected void removerEfeito(Jogador jogador) {
         jogador.setAlcanceBomba(jogador.getAlcanceBomba() - alcance);
     }
+
+    public BufferedImage exibirNoHud() {
+        return imagem;
+    }
 }

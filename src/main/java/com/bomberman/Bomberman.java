@@ -39,6 +39,7 @@ public class Bomberman extends Jogo {
     private InimigoPerseguidor inimigoPerseguidor;
     private GameOver gameOver;
     private Pausa pausa;
+    private List<Item> portais = new ArrayList<>();
 
 
     private Sons musica;
@@ -55,7 +56,7 @@ public class Bomberman extends Jogo {
     private static final int PONTOS_POR_INIMIGO = 100;
 
     // ADICIONADO: power-ups com tempo (ficam ativos por um tempo e depois acabam)
-    List<PowerUpTemporizado> powerUpsAtivos = new ArrayList<>();
+    List<ItemTemporizado> powerUpsAtivos = new ArrayList<>();
 
     // fase atual e quantidade de fases (arquivos fase1.json, fase2.json...)
     // ADICIONADO: public static (o portal e outras classes leem/alteram a fase)
@@ -68,13 +69,14 @@ public class Bomberman extends Jogo {
     private void carregarFase(int numero) {
         Fase fase = new CarregadorDeFase().carregar(numero);
 
+
         hud.resetTempo();   // ADICIONADO
         mapa = new Mapa(fase);
         if (jogadores.isEmpty()) {
             jogadores.add(new Jogador(
                     fase.jogador().coluna() * Bloco.TAMANHO,
                     fase.jogador().linha() * Bloco.TAMANHO,
-                    5, 5, 40, 40));
+                    2, 2, 40, 40));
         } else {
             jogadores.get(0).setX(fase.jogador().coluna() * Bloco.TAMANHO);
             jogadores.get(0).setY(fase.jogador().linha() * Bloco.TAMANHO + Hud.espacoHud);
@@ -90,7 +92,9 @@ public class Bomberman extends Jogo {
         explosoes.clear();
         inimigos.clear();
         itens.clear();
-        for (PowerUpTemporizado p : powerUpsAtivos) {
+        portais.clear();
+
+        for (ItemTemporizado p : powerUpsAtivos) {
             p.desativarPowerUp(jogadores.get(0));
         }
         powerUpsAtivos.clear();   // ADICIONADO
@@ -99,15 +103,17 @@ public class Bomberman extends Jogo {
             double x = i.coluna() * Bloco.TAMANHO;
             double y = i.linha() * Bloco.TAMANHO;
             int larguraChefao = Bloco.TAMANHO * 3;
-            int alturaChefao = Bloco.TAMANHO * 3;double centroX = (Mapa.COLUNAS / 2.0) * Bloco.TAMANHO;
-            double centroY =(Mapa.LINHAS / 2.0) * Bloco.TAMANHO;
+            int alturaChefao = Bloco.TAMANHO * 3;
+            double centroX = (Mapa.COLUNAS / 2.0) * Bloco.TAMANHO;
+            double centroY = (Mapa.LINHAS / 2.0) * Bloco.TAMANHO;
             double xChefao = centroX - larguraChefao / 2.0;
             double yChefao = centroY - alturaChefao / 2.0;
 
             Inimigo novo = switch (i.tipo()) {
                 case "perseguidor" -> new InimigoPerseguidor(x, y, 5, 5, 40, 40);
-                case "aleatorio"   -> new InimigoAleatorio(x, y, 5, 5, 40, 40);
-                case "chefao"      -> new InimigoChefao(xChefao, yChefao, 0, 0, larguraChefao, alturaChefao); // ajuste o tamanho
+                case "aleatorio" -> new InimigoAleatorio(x, y, 5, 5, 40, 40);
+                case "chefao" ->
+                        new InimigoChefao(xChefao, yChefao, 0, 0, larguraChefao, alturaChefao); // ajuste o tamanho
                 default -> {
                     System.err.println("Tipo de inimigo desconhecido: '" + i.tipo() + "' (fase " + numero + ")");
                     yield null;
@@ -120,10 +126,6 @@ public class Bomberman extends Jogo {
         }
 
         gerarPowerUps();
-
-        if (faseAtual != 3) {
-            gerarPortal();   // ADICIONADO
-        }
     }
 
 
@@ -177,12 +179,18 @@ public class Bomberman extends Jogo {
                             musica.setSom(Sons.SelecionarSom.MUSICAFASE1);
                             musica.tocarTrilha();
                         } else musica.retomar();
+                        if (jogadores.get(0).getPontos() >= 100 && portais.isEmpty()) {
+                            gerarPortal();
+                        }
                     }
                     case 2 -> {
                         if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAFASE2) {
                             musica.setSom(Sons.SelecionarSom.MUSICAFASE2);
                             musica.tocarTrilha();
                         } else musica.retomar();
+                        if (jogadores.get(0).getPontos() >= 250) {
+                            gerarPortal();
+                        } portais.clear();
                     }
                     case 3 -> {
                         if (musica.tocandoOque() != Sons.SelecionarSom.MUSICABOSS) {
@@ -277,6 +285,7 @@ public class Bomberman extends Jogo {
 
 
                 hud.deseharEstatisticas(g, ticks, jogadores.get(0));
+                hud.exibirPowerups(powerUpsAtivos, g);
             }
             case MENU -> menu.desenharInicial(g);
 
@@ -314,6 +323,12 @@ public class Bomberman extends Jogo {
                 i.desenhar(g);
             }
         }
+        for (Item p : portais) {
+            Bloco b = mapa.getBloco(p.getLinha(),p.getColuna());
+            if (!(b instanceof BlocoDestrutivel)) {
+                p.desenhar(g);
+            }
+        }
     }
 
     // ADICIONADO: agora trata o Portal (passa de fase) e os power-ups temporizados
@@ -329,7 +344,7 @@ public class Bomberman extends Jogo {
                 item.ativarPowerUp(jogadores.get(0));
                 somPowerUp.setSom(Sons.SelecionarSom.SOMPOWERUP);
                 somPowerUp.reproduzir();
-                if (item instanceof PowerUpTemporizado p) {
+                if (item instanceof ItemTemporizado p) {
                     for (PowerUpTemporizado ativo : powerUpsAtivos) {
                         if (ativo.getClass() == item.getClass()) {
                             ativo.reiniciarTempo();
@@ -338,10 +353,20 @@ public class Bomberman extends Jogo {
                     powerUpsAtivos.add(p);
                 }
                 it.remove();
-            } else if (!coberto && jogadores.get(0).coleta(jogadores.get(0).getX(), jogadores.get(0).getY(), item) && item instanceof Portal) {
-                faseAtual = item.passarFase(faseAtual);
-                fasePassada = true;
-                it.remove();
+            }
+
+            Iterator<Item> itPort = portais.iterator();
+
+            while (itPort.hasNext()) {
+                Item portal = itPort.next();
+                Bloco b2Portal = mapa.getBloco(portal.getLinha(), portal.getColuna());
+                boolean coberto2Portal = b2Portal instanceof BlocoDestrutivel;
+
+                if(!coberto2Portal && jogadores.get(0).coleta(jogadores.get(0).getX(), jogadores.get(0).getY(), portal)) {
+                    faseAtual = item.passarFase(faseAtual);
+                    fasePassada = true;
+                    it.remove();
+                }
             }
         }
         if (fasePassada) {
@@ -361,7 +386,7 @@ public class Bomberman extends Jogo {
 
     // ADICIONADO: conta o tempo dos power-ups temporizados e desativa os que acabaram
     private void atualizarPowerUps() {
-        Iterator<PowerUpTemporizado> it = powerUpsAtivos.iterator();
+        Iterator<ItemTemporizado> it = powerUpsAtivos.iterator();
         while (it.hasNext()) {
             PowerUpTemporizado p = it.next();
             p.atualizar();
@@ -457,12 +482,12 @@ public class Bomberman extends Jogo {
                     chefao.receberDano();
                     if (chefao.getVida() <= 0) {
                         it.remove();
-                        jogadores.get(0).ganharPontos(1500);
+                        jogadores.get(0).ganharPontos(chefao.getPontos());
                     }
                 }
             } else if (estaNoFogo(inimigo)) {
                 it.remove();    // saiu da lista = derrotado uma vez só
-                jogadores.get(0).ganharPontos(PONTOS_POR_INIMIGO);
+                jogadores.get(0).ganharPontos(inimigo.getPontos());
             }
         }
     }
@@ -662,7 +687,7 @@ public class Bomberman extends Jogo {
 
         Item portal = new Portal(b.getX(), b.getY() - Hud.espacoHud, 40, 40);
         portal.setCelula(aleatorioSelecionado[0], aleatorioSelecionado[1]);
-        itens.add(portal);
+        portais.add(portal);
         System.out.println("Portal gerado na linha: " + aleatorioSelecionado[0] + " coluna: " + aleatorioSelecionado[1]);
     }
 

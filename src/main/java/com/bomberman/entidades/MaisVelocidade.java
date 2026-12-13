@@ -40,4 +40,7 @@ public class MaisVelocidade extends ItemTemporizado {
         jogador.setVelX(jogador.getVelX() - velocidadeExtra);
         jogador.setVelY(jogador.getVelY() - velocidadeExtra);
     }
+    public BufferedImage exibirNoHud() {
+        return imagem;
+    }
 }

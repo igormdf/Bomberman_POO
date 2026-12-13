@@ -26,7 +26,8 @@ public class MenuInicial {
 
     final int alturaMenu = Hud.espacoHud + Mapa.ALTURA;
     final int larguraMenu = Mapa.LARGURA;
-
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         g.drawImage(imagem,0,0, larguraMenu,alturaMenu, null);
         //Titulo do menu inicial
         g.setStroke(new BasicStroke(5));
@@ -55,22 +56,27 @@ public class MenuInicial {
                 (alturaMenu / 2) - (tamanhoOpcoes / 2),
                     tamanhoOpcoes, tamanhoOpcoes);
 
+        g.setStroke(new BasicStroke(2));
+        switch (opcaoSelecionada) {
+            case 1 -> {
+        g.setColor(new Color(0xA3258BD5, true));
+        g.fillRect(larguraMenu / 2 - 110, alturaMenu / 2 - 70, 220, 50);
+        g.setColor(Color.YELLOW);
+        g.drawRect(larguraMenu / 2 - 110, alturaMenu / 2 - 70, 220, 50);
 
+            }
+            case 2 -> {
+                g.setColor(new Color(0xA3258BD5, true));
+                g.fillRect(larguraMenu / 2 - 60, alturaMenu / 2 + 40, 110, 50);
+                g.setColor(Color.YELLOW);
+                g.drawRect(larguraMenu / 2 - 60, alturaMenu / 2 + 40, 110, 50);
+            }
+        }
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Arial", Font.BOLD, 40));
         g.drawString("COMEÇAR", larguraMenu / 2 - 100, alturaMenu / 2 - 30);
         g.drawString("SAIR", larguraMenu / 2 - 50, alturaMenu / 2 + 80);
 
-        g.setStroke(new BasicStroke(2));
-        switch (opcaoSelecionada) {
-            case 1 -> {
-        g.drawRect(larguraMenu / 2 - 110, alturaMenu / 2 - 70, 220, 50);
-
-            }
-            case 2 -> {
-                g.drawRect(larguraMenu / 2 - 60, alturaMenu / 2 + 40, 110, 50);
-            }
-        }
     }
 
     public void setOpcaoSelecionada(int opcaoSelecionada) {

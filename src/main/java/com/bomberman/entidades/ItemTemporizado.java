@@ -1,11 +1,14 @@
 package com.bomberman.entidades;
 
 
+import java.awt.image.BufferedImage;
+
 public abstract class ItemTemporizado extends Item implements PowerUpTemporizado {
     private static final int DURACAO_FRAMES = 600;
 
     private boolean ativo = false;
-    private int framesRestantes = 0;    
+    private int framesRestantes = 0;
+    private BufferedImage imagem;
 
     public ItemTemporizado(double x, double y, int largura, int altura) {
         super(x, y, largura, altura);
@@ -47,6 +50,11 @@ public abstract class ItemTemporizado extends Item implements PowerUpTemporizado
             removerEfeito(jogador);
             ativo = false;
         }
+    }
+
+    @Override
+    public BufferedImage exibirNoHud() {
+        return imagem;
     }
 
     public int getFramesRestantes() {
