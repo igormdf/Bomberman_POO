@@ -27,6 +27,7 @@ public class Explosao extends ObjetoJogo {
     private final int ordem;
     private final List<Point> celulasAtingidas;
     private int framesRestantes;
+    public static final int framesComDano = 6;
 
     public Explosao(Bomba bomba, Mapa mapa, List<Bomba> bombas) {
         super(bomba.getColuna() * Bloco.TAMANHO, bomba.getLinha() * Bloco.TAMANHO,
@@ -125,8 +126,15 @@ public class Explosao extends ObjetoJogo {
      * (que decide onde a bomba cai): se mudar lá, tem que mudar aqui também.
      */
     public boolean atinge(ObjetoJogo alvo) {
+        if (!causaDano()) return false;
+
         int colunaAlvo = (int) (alvo.getX() + alvo.getLargura() / 2.0) / Bloco.TAMANHO;
         int linhaAlvo = (int) ((alvo.getY() - Hud.espacoHud) + alvo.getAltura() / 2.0) / Bloco.TAMANHO;
         return atinge(linhaAlvo, colunaAlvo);
     }
+
+    public boolean causaDano() {
+    int decorrido = duracaoFrames - framesRestantes;
+    return decorrido < framesComDano;
+}
 }
