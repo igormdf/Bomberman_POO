@@ -1,12 +1,17 @@
 package com.bomberman.entidades;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.imageio.ImageIO;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class InimigoAleatorio extends Inimigo {
     private List<Integer> direcoesDisponiveis;
@@ -119,5 +124,11 @@ public class InimigoAleatorio extends Inimigo {
         int y = (int) getY() + getAltura() - altura;
 
         g.drawImage(img, x, y, largura, altura, null);
+    }
+
+    @Override
+    public void setDirecaoAtual(int direcao) {
+        super.setDirecaoAtual(direcao);
+        aplicarSprite(direcao);
     }
 }
