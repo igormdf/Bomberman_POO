@@ -3,14 +3,37 @@ package com.bomberman;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.base.Sons;
-import com.bomberman.entidades.*;
-import com.bomberman.mapa.*;
+import com.bomberman.entidades.Bomba;
+import com.bomberman.entidades.Explosao;
+import com.bomberman.entidades.ExplosaoCruzChefao;
+import com.bomberman.entidades.Inimigo;
+import com.bomberman.entidades.InimigoAleatorio;
+import com.bomberman.entidades.InimigoChefao;
+import com.bomberman.entidades.InimigoPerseguidor;
+import com.bomberman.entidades.Item;
+import com.bomberman.entidades.Jogador;
+import com.bomberman.entidades.MaisAlcance;
+import com.bomberman.entidades.MaisBombas;
+import com.bomberman.entidades.MaisVelocidade;
+import com.bomberman.entidades.MaisVida;
+import com.bomberman.entidades.Portal;
+import com.bomberman.entidades.PowerUpTemporizado;
+import com.bomberman.mapa.Bloco;
+import com.bomberman.mapa.BlocoDestrutivel;
+import com.bomberman.mapa.CarregadorDeFase;
+import com.bomberman.mapa.Fase;
+import com.bomberman.mapa.Mapa;
 import com.bomberman.telas.GameOver;
 import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
@@ -220,6 +243,8 @@ public class Bomberman extends Jogo {
                 atualizarExplosoes();
                 atualizarBombas();
                 verificarDanoDasExplosoes();
+                // ADICIONADO: depois do fogo, para um inimigo que morreu neste frame não machucar
+                verificarContatoComInimigos();
                 coletarItem();
 
                 if (escJaPressionado) {
@@ -458,9 +483,47 @@ public class Bomberman extends Jogo {
                     chefao.consumirAtaqueCruz();
                 }
             } else {
+
+                double xAntes = inimigo.getX();
+                double yAntes = inimigo.getY();
+
                 inimigo.atualizar(mapa, jogadores.get(0));
+
+                // ADICIONADO: a bomba também é obstáculo para o inimigo. Se ele entrou numa
+                // bomba, volta para onde estava e passa a andar no sentido contrário
+                if (bombaBloqueia(xAntes, yAntes, inimigo)) {
+                    inimigo.setX(xAntes);
+                    inimigo.setY(yAntes);
+                    inimigo.setDirecaoAtual(direcaoOposta(inimigo.getDirecaoAtual()));
+                }
             }
         }
+    }
+
+    // alguma bomba (ainda não explodida) impede o inimigo de ir de
+    // (xAntes, yAntes) até onde ele está agora Reaproveita Bomba.bloqueia(), o mesmo
+    // teste do jogador: se a bomba nasceu em cima do inimigo, ele consegue sair dela,
+    // mas não consegue voltar; bomba que já explodiu não bloqueia.
+    private boolean bombaBloqueia(double xAntes, double yAntes, Inimigo inimigo) {
+        for (Bomba b : bomba) {
+            if (b.bloqueia(xAntes, yAntes, inimigo.getX(), inimigo.getY(),
+                    inimigo.getLargura(), inimigo.getAltura())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // direção contrária (CIMA <-> BAIXO, ESQUERDA <-> DIREITA),
+    // usando as constantes públicas de Inimigo
+    private static int direcaoOposta(int direcao) {
+        return switch (direcao) {
+            case Inimigo.CIMA -> Inimigo.BAIXO;
+            case Inimigo.BAIXO -> Inimigo.CIMA;
+            case Inimigo.ESQUERDA -> Inimigo.DIREITA;
+            case Inimigo.DIREITA -> Inimigo.ESQUERDA;
+            default -> Inimigo.NAO_COLIDE;
+        };
     }
 
     // confere quem está no fogo das explosões visíveis:
@@ -488,6 +551,17 @@ public class Bomberman extends Jogo {
             } else if (estaNoFogo(inimigo)) {
                 it.remove();    // saiu da lista = derrotado uma vez só
                 jogadores.get(0).ganharPontos(inimigo.getPontos());
+            }
+        }
+    }
+
+
+    private void verificarContatoComInimigos() {
+        Jogador jogador = jogadores.get(0);
+        for (Inimigo inimigo : inimigos) {
+            if (jogador.encosta(inimigo)) {
+                jogador.levarDano();
+                break;
             }
         }
     }

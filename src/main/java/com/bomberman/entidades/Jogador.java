@@ -12,7 +12,6 @@ import javax.imageio.ImageIO;
 import com.bomberman.base.Atualizavel;
 import com.bomberman.base.Hitbox;
 import com.bomberman.base.ObjetoJogo;
-import com.bomberman.base.Sons;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
 import com.bomberman.telas.Hud;
@@ -48,6 +47,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
     private int bombasAtivadas = 0;
     private int alcanceBomba = 1;
     private int pontos;
+    private static final int MARGEM_CONTATO = 8;
 
     public Jogador(double x, double y, double velX, double velY, int largura, int altura) {
         super(x, y, velX, velY, largura, altura);
@@ -239,6 +239,20 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
 
     public BufferedImage getPerfil() {
             return perfil;
+    }
+
+
+    public boolean encosta(Hitbox outro) {
+        double esquerda = getX() + MARGEM_CONTATO;
+        double topo = getY() + MARGEM_CONTATO;
+        double direita = getX() + getLargura() - MARGEM_CONTATO;
+        double base = getY() + getAltura() - MARGEM_CONTATO;
+
+        return outro != null
+                && esquerda < outro.getX() + outro.getLargura()
+                && direita > outro.getX()
+                && topo < outro.getY() + outro.getAltura()
+                && base > outro.getY();
     }
 
     public boolean coleta(double xAfrente, double yAfrente, Item i) {
