@@ -4,7 +4,7 @@ package com.bomberman.entidades;
 import java.awt.image.BufferedImage;
 
 public abstract class ItemTemporizado extends Item implements PowerUpTemporizado {
-    private static final int DURACAO_FRAMES = 600;
+    private static final int DURACAO_FRAMES = 1200;
 
     private boolean ativo = false;
     private int framesRestantes = 0;

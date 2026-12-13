@@ -12,9 +12,11 @@ public class MenuInicial {
     private int opcaoSelecionada = 1;
 
     private BufferedImage imagem;
+
     public MenuInicial() {
         carregarImagem();
     }
+
     private void carregarImagem() {
         try {
             imagem = ImageIO.read(getClass().getResource("/imagens/MenuInicial.png"));
@@ -22,61 +24,128 @@ public class MenuInicial {
             e.printStackTrace();
         }
     }
+
+
     public void desenharInicial(Graphics2D g) {
 
-    final int alturaMenu = Hud.espacoHud + Mapa.ALTURA;
-    final int larguraMenu = Mapa.LARGURA;
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g.drawImage(imagem,0,0, larguraMenu,alturaMenu, null);
-        //Titulo do menu inicial
-        g.setStroke(new BasicStroke(5));
-        g.setColor(new Color(0x19BFC7));
-        g.fillRect(larguraMenu / 2 - 210, 50, 435, 80);
+        int largura = 600;
+        int altura = 664;
+        int centroX = largura / 2;
+
+        Color ciano = new Color(0x19BFC7);
+        Color vermelho = new Color(0xF30505);
+        Color amarelo = new Color(0xFFE500);
+        Color azul = new Color(0x087BFF);
+
+        g.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
+        );
+
+        // FUNDO
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, largura, altura);
+
+        // CONTORNO AZUL
+        g.setColor(azul);
+        g.setStroke(new BasicStroke(4));
+        g.drawRect(5, 5, 590, 654);
+
+
+        // TÍTULO BOMBERMAN
+        g.setColor(ciano);
+        g.fillRect(35, 105, 530, 105);
+
+        g.setColor(Color.BLACK);
+        g.setStroke(new BasicStroke(6));
+        g.drawRect(40, 110, 520, 95);
+
+        g.setFont(new Font("Arial Black", Font.BOLD | Font.ITALIC, 52));
+
+        desenharTexto(g, "BOMBERMAN", centroX, 178, vermelho);
+
+
+        // PAINEL DO MENU
+        int painelX = 95;
+        int painelY = 310;
+        int painelLargura = 410;
+        int painelAltura = 270;
+
+        g.setColor(ciano);
+        g.fillRect(painelX, painelY, painelLargura, painelAltura);
+
+        g.setColor(Color.BLACK);
+        g.setStroke(new BasicStroke(6));
+        g.drawRect(painelX + 5, painelY + 5, painelLargura - 10, painelAltura - 10);
+
+
+        // BOTÃO COMEÇAR
+        int botaoX = 150;
+        int botaoY = 355;
+        int botaoLargura = 300;
+        int botaoAltura = 65;
+
+        if (opcaoSelecionada == 1) {
+
+            g.setColor(amarelo);
+            g.fillRect(botaoX, botaoY, botaoLargura, botaoAltura);
+
+            g.setColor(Color.BLACK);
+            g.setStroke(new BasicStroke(5));
+            g.drawRect(botaoX, botaoY, botaoLargura, botaoAltura);
+
+            // SETA ESQUERDA
+            g.setColor(amarelo);
+            g.fillPolygon(
+                    new int[]{130, 150, 130},
+                    new int[]{370, 387, 405},
+                    3
+            );
+
+            // SETA DIREITA
+            g.fillPolygon(
+                    new int[]{470, 450, 470},
+                    new int[]{370, 387, 405},
+                    3
+            );
+        }
+
+        // TEXTO COMEÇAR
+        g.setFont(new Font("Arial Black", Font.BOLD | Font.ITALIC, 35));
+        desenharTexto(g, "COMEÇAR", centroX, 400, amarelo);
+
+
+        // BOTÃO SAIR
+        if (opcaoSelecionada == 2) {
+            g.setColor(amarelo);
+            g.setStroke(new BasicStroke(5));
+            g.drawRect(235, 475, 130, 65);
+            g.setStroke(new BasicStroke(1));
+            g.setColor(vermelho);
+            g.drawRect(235, 475, 130, 65);
+        }
+
+        g.setFont(new Font("Arial Black", Font.BOLD | Font.ITALIC, 40));
+        desenharTexto(g, "SAIR", centroX, 520, amarelo);
+    }
+    // TEXTO CENTRALIZADO COM CONTORNO
+    private void desenharTexto(
+            Graphics2D g, String texto,
+            int centroX, int y, Color cor) {
+
+        FontMetrics fm = g.getFontMetrics();
+        int x = centroX - fm.stringWidth(texto) / 2;
+
         g.setColor(Color.BLACK);
 
-        g.drawRect(larguraMenu / 2 - 210, 50, 435, 80);
-        g.setFont(new Font("Titulo", Font.ITALIC, 50));
-        g.drawString("BOMBERMAN", larguraMenu / 2 - 155, 113);
-        g.drawString("BOMBERMAN", larguraMenu / 2 - 155, 107);
-        g.drawString("BOMBERMAN", larguraMenu / 2 - 158, 110);
-        g.drawString("BOMBERMAN", larguraMenu / 2 - 153, 110);
-        g.setColor(new Color(0xF30505));
-        g.drawString("BOMBERMAN", larguraMenu / 2 - 155, 110);
-
-        //Menu de inicio
-        int tamanhoOpcoes = 320;
-
-        g.setColor(new Color(35, 187, 187, 215));
-        g.fillRect((larguraMenu / 2) - (tamanhoOpcoes / 2),
-                (alturaMenu / 2) - (tamanhoOpcoes / 2),
-                    tamanhoOpcoes, tamanhoOpcoes);
-        g.setColor(new Color(0x0A50AB));
-        g.drawRect((larguraMenu / 2) - (tamanhoOpcoes / 2),
-                (alturaMenu / 2) - (tamanhoOpcoes / 2),
-                    tamanhoOpcoes, tamanhoOpcoes);
-
-        g.setStroke(new BasicStroke(2));
-        switch (opcaoSelecionada) {
-            case 1 -> {
-        g.setColor(new Color(0xA3258BD5, true));
-        g.fillRect(larguraMenu / 2 - 110, alturaMenu / 2 - 70, 220, 50);
-        g.setColor(Color.YELLOW);
-        g.drawRect(larguraMenu / 2 - 110, alturaMenu / 2 - 70, 220, 50);
-
-            }
-            case 2 -> {
-                g.setColor(new Color(0xA3258BD5, true));
-                g.fillRect(larguraMenu / 2 - 60, alturaMenu / 2 + 40, 110, 50);
-                g.setColor(Color.YELLOW);
-                g.drawRect(larguraMenu / 2 - 60, alturaMenu / 2 + 40, 110, 50);
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                g.drawString(texto, x + i, y + j);
             }
         }
-        g.setColor(Color.YELLOW);
-        g.setFont(new Font("Arial", Font.BOLD, 40));
-        g.drawString("COMEÇAR", larguraMenu / 2 - 100, alturaMenu / 2 - 30);
-        g.drawString("SAIR", larguraMenu / 2 - 50, alturaMenu / 2 + 80);
 
+        g.setColor(cor);
+        g.drawString(texto, x, y);
     }
 
     public void setOpcaoSelecionada(int opcaoSelecionada) {

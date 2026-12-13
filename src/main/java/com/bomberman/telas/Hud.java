@@ -24,6 +24,7 @@ public class Hud {
         perfil = jogador.getPerfil();
         int jogadorPontos = jogador.getPontos();
         int jogadorVida = jogador.getVida();
+        int jogadorBombas = jogador.getMaxbombas() - jogador.getBombasAtivadas();
 
         if (ticks % 60 == 0 && segundos > 0) {
             segundos--;
@@ -46,6 +47,7 @@ public class Hud {
 
         //Desenhando contador de vidas e perfil do jogador
         g.drawString("Vidas: " + jogadorVida + "X", 90, 50);
+        g.drawString("Bombas disp. : "+  jogadorBombas, 165, 50);
         g.drawString("Perfil: ", 10, 50);
 
         //Desenhando a imagem do perfil do jogador
