@@ -17,7 +17,7 @@ public class InimigoAleatorio extends Inimigo {
     private long ultimaTroca = 0;
 
     public InimigoAleatorio(double x, double y, double velX, double velY, int largura, int altura) {
-        super(x, y, velX, velY, largura, altura, 1, 6.0, 100);
+        super(x, y, velX, velY, largura, altura, 1, 2.0, 100);
         this.direcoesDisponiveis = new ArrayList<>(Arrays.asList(CIMA,BAIXO,ESQUERDA, DIREITA));
         carregarSpritesInimigoPerseguidor();
     }

@@ -1,5 +1,6 @@
 package com.bomberman.entidades;
 
+import com.bomberman.base.ObjetoJogo;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.Mapa;
 import com.bomberman.telas.Hud;
@@ -86,6 +87,14 @@ public class ExplosaoCruzChefao extends Explosao {
     @Override
     public boolean atinge(int linha, int coluna) {
         return celulasCruz.contains(new Point(coluna, linha));
+    }
+
+    @Override
+    public boolean atinge(ObjetoJogo alvo) {
+        if (alvo instanceof Inimigo) {
+            return false;
+        }
+        return super.atinge(alvo);
     }
 
     @Override
