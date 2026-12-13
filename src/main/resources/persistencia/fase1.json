@@ -8,10 +8,8 @@
     "coluna": 1
   },
   "inimigos": [
-    {
-      "tipo": "perseguidor",
-      "linha": 13,
-      "coluna": 13
-    }
+    { "tipo": "aleatorio", "linha": 13, "coluna": 13 },
+    { "tipo": "aleatorio", "linha": 13, "coluna": 1 },
+    { "tipo": "aleatorio", "linha": 1, "coluna": 13 }
   ]
 }
