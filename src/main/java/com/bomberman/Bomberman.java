@@ -447,6 +447,7 @@ public class Bomberman extends Jogo {
     }
 
     // ADICIONADO: move os inimigos (atualizar(mapa, jogador)) e faz o chefão atacar em cruz
+    // ajustei o movimento do perseguidor
     private void atualizarInimigos() {
         for (Inimigo inimigo : inimigos) {
             if (inimigo instanceof InimigoChefao chefao) {
@@ -458,18 +459,17 @@ public class Bomberman extends Jogo {
                     chefao.consumirAtaqueCruz();
                 }
             } else {
-
                 double xAntes = inimigo.getX();
                 double yAntes = inimigo.getY();
 
                 inimigo.atualizar(mapa, jogadores.get(0));
 
-                // ADICIONADO: a bomba também é obstáculo para o inimigo. Se ele entrou numa
-                // bomba, volta para onde estava e passa a andar no sentido contrário
                 if (bombaBloqueia(xAntes, yAntes, inimigo)) {
                     inimigo.setX(xAntes);
                     inimigo.setY(yAntes);
-                    inimigo.setDirecaoAtual(direcaoOposta(inimigo.getDirecaoAtual()));
+                    if (!(inimigo instanceof InimigoPerseguidor)) {
+                        inimigo.setDirecaoAtual(direcaoOposta(inimigo.getDirecaoAtual()));
+                    }
                 }
             }
         }
