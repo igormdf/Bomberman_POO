@@ -627,8 +627,7 @@ public class Bomberman extends Jogo {
 
     @Override
     public void teclaPressionada(KeyEvent e) {
-        // RANKING: enquanto digita o nome, as teclas vão para a caixa de texto
-        // e não para o jogo (W, A, S, D, N... não podem mexer em nada)
+        
         if (estado == Estado.NOVO_RECORDE) {
             if (e.getKeyCode() == KeyEvent.VK_ENTER) {
                 confirmarRecorde();
@@ -638,7 +637,7 @@ public class Bomberman extends Jogo {
             return;
         }
         if (ignorarEnterAteSoltar && e.getKeyCode() == KeyEvent.VK_ENTER) {
-            return;   // ENTER ainda apertado (repetição) desde a confirmação do nome
+            return;   
         }
         teclasPressionadas.put(e.getKeyCode(), true);
     }
