@@ -1,4 +1,9 @@
 [ {
+  "nome" : "Evandro1frst",
+  "pontos" : 2340,
+  "fase" : 3,
+  "data" : "2026-12-14"
+}, {
   "nome" : "Hugo",
   "pontos" : 350,
   "fase" : 3,
@@ -9,52 +14,12 @@
   "fase" : 3,
   "data" : "2026-12-14"
 }, {
-  "nome" : "Jonathas",
-  "pontos" : 190,
-  "fase" : 3,
-  "data" : "2026-12-14"
-}, {
   "nome" : "Gabi",
   "pontos" : 70,
   "fase" : 3,
   "data" : "2026-12-14"
 }, {
-  "nome" : "Evandro",
-  "pontos" : 60,
-  "fase" : 3,
-  "data" : "2026-12-14"
-}, {
-  "nome" : "evandroTeste",
-  "pontos" : 60,
-  "fase" : 3,
-  "data" : "2026-12-14"
-}, {
-  "nome" : "IG",
-  "pontos" : 40,
-  "fase" : 1,
-  "data" : "2026-12-14"
-}, {
-  "nome" : "Gab",
-  "pontos" : 30,
-  "fase" : 3,
-  "data" : "2026-12-14"
-}, {
   "nome" : "Igor",
-  "pontos" : 10,
-  "fase" : 3,
-  "data" : "2026-12-14"
-}, {
-  "nome" : "EvandroTeste",
-  "pontos" : 10,
-  "fase" : 3,
-  "data" : "2026-12-14"
-}, {
-  "nome" : "EvandroTest3",
-  "pontos" : 10,
-  "fase" : 3,
-  "data" : "2026-12-14"
-}, {
-  "nome" : "TesteTrocent",
   "pontos" : 10,
   "fase" : 3,
   "data" : "2026-12-14"

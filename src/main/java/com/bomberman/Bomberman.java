@@ -756,7 +756,7 @@ public class Bomberman extends Jogo {
         final double PROB_POWERUP;
         if(faseAtual == 3) {
             PROB_POWERUP = 1.0;
-        } else PROB_POWERUP = 0.2;
+        } else PROB_POWERUP = 0.25;
         final int SOBRA = Bloco.TAMANHO -  Item.TAMANHO;
         Random random = new Random();
         Random randomTipo = new Random();
