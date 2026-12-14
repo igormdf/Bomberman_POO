@@ -14,13 +14,33 @@ import com.bomberman.base.Estado;
 import com.bomberman.base.Jogo;
 import com.bomberman.base.ObjetoJogo;
 import com.bomberman.base.Sons;
-import com.bomberman.entidades.*;
+import com.bomberman.entidades.Bomba;
+import com.bomberman.entidades.Explosao;
+import com.bomberman.entidades.ExplosaoCruzChefao;
+import com.bomberman.entidades.Inimigo;
+import com.bomberman.entidades.InimigoAleatorio;
+import com.bomberman.entidades.InimigoChefao;
+import com.bomberman.entidades.InimigoPerseguidor;
+import com.bomberman.entidades.Item;
+import com.bomberman.entidades.ItemTemporizado;
+import com.bomberman.entidades.Jogador;
+import com.bomberman.entidades.MaisAlcance;
+import com.bomberman.entidades.MaisBombas;
+import com.bomberman.entidades.MaisVelocidade;
+import com.bomberman.entidades.MaisVida;
+import com.bomberman.entidades.Portal;
+import com.bomberman.entidades.PowerUpTemporizado;
 import com.bomberman.mapa.Bloco;
 import com.bomberman.mapa.BlocoDestrutivel;
 import com.bomberman.mapa.CarregadorDeFase;
 import com.bomberman.mapa.Fase;
 import com.bomberman.mapa.Mapa;
-import com.bomberman.telas.*;
+import com.bomberman.telas.GameOver;
+import com.bomberman.telas.Hud;
+import com.bomberman.telas.MenuInicial;
+import com.bomberman.telas.Pausa;
+import com.bomberman.telas.Transicao;
+import com.bomberman.telas.Vitoria;
 
 public class Bomberman extends Jogo {
 
@@ -433,7 +453,9 @@ public class Bomberman extends Jogo {
             if (b.explodiu()) {
                 somExplosao.setSom(Sons.SelecionarSom.SOMBOMBA);
                 somExplosao.reproduzir();
-                adicionarExplosao(new Explosao(b, mapa, bomba));
+                Explosao explosao = new Explosao(b, mapa, bomba);
+                adicionarExplosao(explosao);
+                jogadores.get(0).ganharPontos(explosao.getBlocosDestruidos() * Explosao.PONTOS_POR_BLOCO);
 
                 it.remove();
             }
