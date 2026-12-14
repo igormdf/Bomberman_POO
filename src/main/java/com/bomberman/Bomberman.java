@@ -55,21 +55,18 @@ public class Bomberman extends Jogo {
 
     private int musicaAtual;
 
-    // quanto o jogador pode estar desalinhado de um corredor e ainda
-    // ser "empurrado" para dentro dele ao encostar na quina de uma pedra
+
     private static final int TOLERANCIA_QUINA = Bloco.TAMANHO / 2 - 4;
 
-    // ADICIONADO: power-ups com tempo (ficam ativos por um tempo e depois acabam)
+
     List<ItemTemporizado> powerUpsAtivos = new ArrayList<>();
 
-    // fase atual e quantidade de fases (arquivos fase1.json, fase2.json...)
-    // ADICIONADO: public static (o portal e outras classes leem/alteram a fase)
+
     public static int faseAtual = 1;
     private static final int TOTAL_FASES = 3;
-    // TESTE: evita trocar de fase várias vezes enquanto a tecla N está segura
+
     private boolean teclaNJaTratada;
 
-    // lê o JSON da fase e monta mapa, jogador e inimigo; limpa bombas e fogo antigos
     private void carregarFase(int numero) {
         Fase fase = new CarregadorDeFase().carregar(numero);
 
@@ -85,12 +82,6 @@ public class Bomberman extends Jogo {
         } else {
             jogadores.get(0).setX(fase.jogador().coluna() * Bloco.TAMANHO);
             jogadores.get(0).setY(fase.jogador().linha() * Bloco.TAMANHO + Hud.espacoHud);
-        }
-        for (Fase.InimigoFase i : fase.inimigos()) {
-            if ("perseguidor".equals(i.tipo())) {
-                inimigoPerseguidor = new InimigoPerseguidor(
-                        i.coluna() * Bloco.TAMANHO, i.linha() * Bloco.TAMANHO, 5, 5, 40, 40);
-            }
         }
 
         bomba.clear();
@@ -164,15 +155,12 @@ public class Bomberman extends Jogo {
         escAnterior = esc;
 
         boolean up = teclasPressionadas.get(KeyEvent.VK_UP);
-        boolean upJaPressionado = up && !upAnterior;
         upAnterior = up;
 
         boolean down = teclasPressionadas.get(KeyEvent.VK_DOWN);
-        boolean downJaPressionado = down && !downAnterior;
         downAnterior = down;
 
         boolean enter = teclasPressionadas.get(KeyEvent.VK_ENTER);
-        boolean enterJaPressionado = enter && !enterAnterior;
         enterAnterior = enter;
 
         switch (estado) {

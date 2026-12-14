@@ -10,13 +10,13 @@ import java.io.UncheckedIOException;
 
 public class CarregadorDeFase {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper mapeamento = new ObjectMapper();
 
     public Fase carregar(int numero) {
         String caminho = "/persistencia/fase" + numero + ".json";
 
         try (InputStream in = getClass().getResourceAsStream(caminho)) {
-            return MAPPER.readValue(in, Fase.class);
+            return mapeamento.readValue(in, Fase.class);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
