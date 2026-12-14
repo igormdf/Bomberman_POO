@@ -44,7 +44,6 @@ import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
 import com.bomberman.telas.NovoRecorde;
 import com.bomberman.telas.Pausa;
-import com.bomberman.telas.Transicao;
 import com.bomberman.telas.Vitoria;
 
 public class Bomberman extends Jogo {
@@ -67,7 +66,6 @@ public class Bomberman extends Jogo {
     private Vitoria vitoria;
     private InimigoPerseguidor inimigoPerseguidor;
     private GameOver gameOver;
-    private Transicao transicao;
     private Pausa pausa;
     private List<Item> portais = new ArrayList<>();
 
@@ -238,12 +236,12 @@ public class Bomberman extends Jogo {
                 movimentarJogador();
                 jogadores.get(0).atualizar();
 
-                atualizarInimigos();  
+                atualizarInimigos();
 
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
-                atualizarPowerUps();   
+                atualizarPowerUps();
                 atualizarExplosoes();
                 atualizarBombas();
                 verificarDanoDasExplosoes();
@@ -259,6 +257,12 @@ public class Bomberman extends Jogo {
                 if (jogadores.get(0).getVida() <= 0) {
                     estado = Estado.GAMEOVER;
                     jogadores.remove(jogadores.get(0));
+                }
+            }
+            case VITORIA -> {
+                if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAVITORIA) {
+                    musica.setSom(Sons.SelecionarSom.MUSICAVITORIA);
+                    musica.tocarTrilha();
                 }
             }
 
@@ -284,9 +288,6 @@ public class Bomberman extends Jogo {
                     hud.resetTempo();
                     estado = Estado.MENU;
                 }
-            }
-            case VITORIA -> {
-
             }
             case NOVO_RECORDE -> telaRecorde.atualizar();
         }
@@ -315,7 +316,7 @@ public class Bomberman extends Jogo {
                 vitoria.desenhar(g);
             }
             case NOVO_RECORDE -> {
-                telaRecorde.desenhar(g);   
+                telaRecorde.desenhar(g);
             }
         }
     }
@@ -548,7 +549,7 @@ public class Bomberman extends Jogo {
                     if (chefao.getVida() <= 0) {
                         it.remove();
                         jogadores.get(0).ganharPontos(chefao.getPontos());
-                        encerrarPartida(Estado.VITORIA); 
+                        encerrarPartida(Estado.VITORIA);
                     }
                 }
             } else if (estaNoFogo(inimigo)) {
@@ -627,7 +628,7 @@ public class Bomberman extends Jogo {
 
     @Override
     public void teclaPressionada(KeyEvent e) {
-        
+
         if (estado == Estado.NOVO_RECORDE) {
             if (e.getKeyCode() == KeyEvent.VK_ENTER) {
                 confirmarRecorde();
@@ -637,17 +638,28 @@ public class Bomberman extends Jogo {
             return;
         }
         if (ignorarEnterAteSoltar && e.getKeyCode() == KeyEvent.VK_ENTER) {
-            return;   
+            return;
+        }
+
+        if (estado == Estado.VITORIA) {
+            if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                estado = Estado.MENU;
+            }
+        }
+        if (estado == Estado.MENU && menu.estaEmInstrucoes()) {
+            if (e.getKeyCode() == KeyEvent.VK_RIGHT) menu.proximaAba();
+            if (e.getKeyCode() == KeyEvent.VK_LEFT)  menu.abaAnterior();
+            if (e.getKeyCode() == KeyEvent.VK_ESCAPE) menu.fecharInstrucoes();
         }
         teclasPressionadas.put(e.getKeyCode(), true);
     }
 
     @Override
     public void teclaLiberada(KeyEvent e) {
+        teclasPressionadas.put(e.getKeyCode(), false);
         if (e.getKeyCode() == KeyEvent.VK_ENTER) {
             ignorarEnterAteSoltar = false;
         }
-        teclasPressionadas.put(e.getKeyCode(), false);
     }
 
     private void movimentarJogador() {
@@ -833,7 +845,6 @@ public class Bomberman extends Jogo {
         menu = new MenuInicial();
         vitoria = new Vitoria();
         gameOver = new GameOver();
-        transicao = new Transicao();
         musica = new Sons();
         somExplosao = new Sons();
         somPowerUp = new Sons();
@@ -848,30 +859,36 @@ public class Bomberman extends Jogo {
     @Override
     public void mouseMovido(MouseEvent e) {
         super.mouseMovido(e);
-        int alturaMenu = Mapa.ALTURA + Hud.espacoHud;
-        int larguraMenu = Mapa.LARGURA;
-
-        if (estado == Estado.MENU) {
-            int mouseY = e.getY();
-            if (alturaMenu / 2 + 20 < mouseY && mouseY < alturaMenu / 2 + 95) {
-                menu.setOpcaoSelecionada(1);
-            } else if (alturaMenu / 2 + 135  < mouseY && mouseY < alturaMenu / 2 + 210) {
-                menu.setOpcaoSelecionada(2);
-            } else menu.setOpcaoSelecionada(0);
+        if (estado != Estado.MENU) {
+            return;
+        }
+        if (menu.estaEmInstrucoes()) {
+            menu.passarMouseNasInstrucoes(e.getX(), e.getY());
+        } else {
+            menu.setOpcaoSelecionada(menu.opcaoEm(e.getX(), e.getY()));
         }
     }
     @Override
     public void mousePressionado(MouseEvent e) {
         super.mousePressionado(e);
-        if (estado == Estado.MENU) {
-            if (menu.getOpcaoSelecionada() == 1) {
-                estado = Estado.EMJOGO;
-                faseAtual = 1;
-                carregarFase(faseAtual);
-            }
-            if (menu.getOpcaoSelecionada() == 2) {
-                System.exit(0);
-            }
+        if (estado != Estado.MENU) {
+            return;
+        }
+
+        if (menu.estaEmInstrucoes()) {
+            menu.clicarNasInstrucoes(e.getX(), e.getY());
+            return;
+        }
+
+        int opcao = menu.opcaoEm(e.getX(), e.getY());
+        if (opcao == MenuInicial.COMECAR) {
+            estado = Estado.EMJOGO;
+            faseAtual = 1;
+            carregarFase(faseAtual);
+        } else if (opcao == MenuInicial.INSTRUCOES) {
+            menu.abrirInstrucoes();
+        } else if (opcao == MenuInicial.SAIR) {
+            System.exit(0);
         }
     }
 }

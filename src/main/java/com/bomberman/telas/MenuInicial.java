@@ -1,7 +1,5 @@
 package com.bomberman.telas;
 
-import com.bomberman.mapa.Mapa;
-
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -9,162 +7,165 @@ import java.io.IOException;
 
 public class MenuInicial {
 
-    private int opcaoSelecionada = 1;
+    public static final int COMECAR = 1;
+    public static final int SAIR = 2;
+    public static final int INSTRUCOES = 3;
+    public static final int RANKING = 4;
 
-    private BufferedImage imagem;
+    private static final int[] OPCOES = {COMECAR, INSTRUCOES, RANKING, SAIR};
+    private static final String[] NOMES = {"COMEÇAR", "INSTRUÇÕES", "RANKING", "SAIR"};
+
+    private static final String[] TELAS = {
+            "/imagens/instrucaoObjetivo.png",
+            "/imagens/instrucaoControles.png",
+            "/imagens/instrucaoPowerUp.png"
+    };
+
+    private static final Color AMARELO = new Color(0xFFE500);
+    private static final Color CIANO = new Color(0x7FEFFF);
+    private static final Font FONTE = new Font("Arial Black", Font.BOLD | Font.ITALIC, 15);
+
+    private final Rectangle[] botoes = new Rectangle[OPCOES.length];
+    private final Rectangle[][] abas = {
+            {new Rectangle(77, 120, 141, 35), new Rectangle(230, 120, 140, 35), new Rectangle(385, 120, 140, 35)},
+            {new Rectangle(83, 130, 139, 33), new Rectangle(232, 130, 140, 33), new Rectangle(380, 130, 138, 33)},
+            {new Rectangle(72, 138, 146, 34), new Rectangle(228, 138, 144, 34), new Rectangle(378, 138, 152, 34)}
+    };
+    private final Rectangle[] voltar = {
+            new Rectangle(230, 585, 140, 37),
+            new Rectangle(235, 587, 130, 35),
+            new Rectangle(233, 598, 134, 37)
+    };
+    private Rectangle destaque;
+
+    private final BufferedImage fundo;
+    private final BufferedImage[] telas = new BufferedImage[TELAS.length];
+
+    private int opcaoSelecionada = COMECAR;
+    private boolean emInstrucoes = false;
+    private int abaAtual = 0;
 
     public MenuInicial() {
-        carregarImagem();
-    }
-
-    private void carregarImagem() {
-        try {
-            imagem = ImageIO.read(getClass().getResource("/imagens/MenuInicial.png"));
-        } catch (IOException e) {
-            e.printStackTrace();
+        for (int i = 0; i < botoes.length; i++) {
+            botoes[i] = new Rectangle(224, 510 + i * 25, 152, 23);
+        }
+        fundo = carregar("/imagens/MenuInicial.png");
+        for (int i = 0; i < TELAS.length; i++) {
+            telas[i] = carregar(TELAS[i]);
         }
     }
 
+    private BufferedImage carregar(String caminho) {
+        try {
+            return ImageIO.read(getClass().getResource(caminho));
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("Imagem não encontrada: " + caminho);
+            return null;
+        }
+    }
 
     public void desenharInicial(Graphics2D g) {
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        int largura = 600;
-        int altura = 664;
-        int centroX = largura / 2;
-
-        Color ciano = new Color(0x19BFC7);
-        Color vermelho = new Color(0xF30505);
-        Color amarelo = new Color(0xFFE500);
-        Color azul = new Color(0x087BFF);
-
-        g.setRenderingHint(
-                RenderingHints.KEY_ANTIALIASING,
-                RenderingHints.VALUE_ANTIALIAS_ON
-        );
-
-        // FUNDO
-        g.setColor(Color.BLACK);
-        g.fillRect(0, 0, largura, altura);
-
-        // CONTORNO AZUL
-        g.setColor(azul);
-        g.setStroke(new BasicStroke(4));
-        g.drawRect(5, 5, 590, 654);
-
-
-        // TÍTULO BOMBERMAN
-        g.setColor(ciano);
-        g.fillRect(35, 105, 530, 105);
-
-        g.setColor(Color.BLACK);
-        g.setStroke(new BasicStroke(6));
-        g.drawRect(40, 110, 520, 95);
-
-        g.setFont(new Font("Arial Black", Font.BOLD | Font.ITALIC, 52));
-
-        desenharTexto(g, "BOMBERMAN", centroX, 178, vermelho);
-
-
-        // PAINEL DO MENU
-        int painelX = 95;
-        int painelY = 310;
-        int painelLargura = 410;
-        int painelAltura = 270;
-
-        g.setColor(ciano);
-        g.fillRect(painelX, painelY, painelLargura, painelAltura);
-
-        g.setColor(Color.BLACK);
-        g.setStroke(new BasicStroke(6));
-        g.drawRect(painelX + 5, painelY + 5, painelLargura - 10, painelAltura - 10);
-
-
-        // BOTÃO COMEÇAR
-        int botaoX = 150;
-        int botaoY = 355;
-        int botaoLargura = 300;
-        int botaoAltura = 65;
-
-        if (opcaoSelecionada == 1) {
-
-            g.setColor(amarelo);
-            g.fillRect(botaoX, botaoY, botaoLargura, botaoAltura);
-
-            g.setColor(Color.BLACK);
-            g.setStroke(new BasicStroke(5));
-            g.drawRect(botaoX, botaoY, botaoLargura, botaoAltura);
-
-            // SETA ESQUERDA
-            g.setStroke(new BasicStroke(2));
-            g.setColor(amarelo);
-            g.fillPolygon(
-                    new int[]{130, 150, 130},
-                    new int[]{370, 387, 405},
-                    3
-            );
-            g.setColor(Color.BLACK);
-            g.drawPolygon(
-                    new int[]{130, 150, 130},
-                    new int[]{370, 387, 405},
-                    3);
-
-            // SETA DIREITA
-            g.setColor(Color.YELLOW);
-            g.fillPolygon(
-                    new int[]{470, 450, 470},
-                    new int[]{370, 387, 405},
-                    3
-            );
-            g.setColor(Color.BLACK);
-            g.drawPolygon(
-                    new int[]{470, 450, 470},
-                    new int[]{370, 387, 405},
-                    3
-            );
-
-        }
-
-        // TEXTO COMEÇAR
-        g.setFont(new Font("Arial Black", Font.BOLD | Font.ITALIC, 35));
-        desenharTexto(g, "COMEÇAR", centroX, 400, amarelo);
-
-
-        // BOTÃO SAIR
-        if (opcaoSelecionada == 2) {
-            g.setColor(amarelo);
-            g.setStroke(new BasicStroke(5));
-            g.fillRect(235, 475, 130, 65);
-            g.setColor(Color.BLACK);
-            g.drawRect(235, 475, 130, 65);
-        }
-
-        g.setFont(new Font("Arial Black", Font.BOLD | Font.ITALIC, 40));
-        desenharTexto(g, "SAIR", centroX, 520, amarelo);
-    }
-    // TEXTO CENTRALIZADO COM CONTORNO
-    private void desenharTexto(
-            Graphics2D g, String texto,
-            int centroX, int y, Color cor) {
-
-        FontMetrics fm = g.getFontMetrics();
-        int x = centroX - fm.stringWidth(texto) / 2;
-
-        g.setColor(Color.BLACK);
-
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                g.drawString(texto, x + i, y + j);
+        if (emInstrucoes) {
+            g.drawImage(telas[abaAtual], 0, 0, 600, 664, null);
+            if (destaque != null) {
+                desenharDestaque(g, destaque);
             }
+            return;
         }
 
-        g.setColor(cor);
+        g.drawImage(fundo, 0, 0, 600, 664, null);
+        for (int i = 0; i < botoes.length; i++) {
+            desenharBotao(g, botoes[i], NOMES[i], opcaoSelecionada == OPCOES[i]);
+        }
+    }
+
+    private void desenharBotao(Graphics2D g, Rectangle botao, String texto, boolean selecionado) {
+        if (selecionado) {
+            desenharDestaque(g, botao);
+        }
+
+        g.setFont(FONTE);
+        FontMetrics medidas = g.getFontMetrics();
+        int x = botao.x + (botao.width - medidas.stringWidth(texto)) / 2;
+        int y = botao.y + (botao.height + medidas.getAscent()) / 2 - 2;
+
+        g.setColor(Color.BLACK);
+        g.drawString(texto, x + 1, y + 1);
+        g.setColor(selecionado ? AMARELO : CIANO);
         g.drawString(texto, x, y);
     }
 
-    public void setOpcaoSelecionada(int opcaoSelecionada) {
-        this.opcaoSelecionada = opcaoSelecionada;
+    private void desenharDestaque(Graphics2D g, Rectangle area) {
+        g.setColor(new Color(255, 229, 0, 45));
+        g.fillRoundRect(area.x, area.y, area.width, area.height, 8, 8);
+        g.setColor(AMARELO);
+        g.drawRoundRect(area.x, area.y, area.width, area.height, 8, 8);
     }
+
+    public int opcaoEm(int mouseX, int mouseY) {
+        for (int i = 0; i < botoes.length; i++) {
+            if (botoes[i].contains(mouseX, mouseY)) {
+                return OPCOES[i];
+            }
+        }
+        return 0;
+    }
+
     public int getOpcaoSelecionada() {
         return opcaoSelecionada;
+    }
+
+    public void setOpcaoSelecionada(int opcao) {
+        opcaoSelecionada = opcao;
+    }
+
+    public boolean estaEmInstrucoes() {
+        return emInstrucoes;
+    }
+
+    public void abrirInstrucoes() {
+        emInstrucoes = true;
+        abaAtual = 0;
+        destaque = null;
+    }
+
+    public void fecharInstrucoes() {
+        emInstrucoes = false;
+    }
+
+    public void proximaAba() {
+        abaAtual = (abaAtual + 1) % TELAS.length;
+        destaque = null;
+    }
+
+    public void abaAnterior() {
+        abaAtual = (abaAtual + TELAS.length - 1) % TELAS.length;
+        destaque = null;
+    }
+
+    public void passarMouseNasInstrucoes(int mouseX, int mouseY) {
+        destaque = null;
+        for (Rectangle aba : abas[abaAtual]) {
+            if (aba.contains(mouseX, mouseY)) {
+                destaque = aba;
+            }
+        }
+        if (voltar[abaAtual].contains(mouseX, mouseY)) {
+            destaque = voltar[abaAtual];
+        }
+    }
+
+    public void clicarNasInstrucoes(int mouseX, int mouseY) {
+        for (int i = 0; i < TELAS.length; i++) {
+            if (abas[abaAtual][i].contains(mouseX, mouseY)) {
+                abaAtual = i;
+                destaque = null;
+            }
+        }
+        if (voltar[abaAtual].contains(mouseX, mouseY)) {
+            fecharInstrucoes();
+        }
     }
 }
