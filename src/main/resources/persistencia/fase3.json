@@ -1,6 +1,6 @@
 {
   "nome": "Fase 3",
-  "imagemFundo": "/imagens/mapaLaboratorio.jpeg",
+  "imagemFundo": "/imagens/mapaLaboratorio.JPEG",
   "blocoFixo": "/imagens/blocoFixo3.png",
   "blocoDestrutivel": "/imagens/blocoDestrutivelFase3.png",
   "centroLivre": true,
