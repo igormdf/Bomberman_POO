@@ -63,7 +63,7 @@ public class Jogador extends ObjetoJogo implements Hitbox, Atualizavel {
             BufferedImage spritesheet = ImageIO.read(
                     getClass().getResource("/imagens/spritesMovimentacao.png"));
 
-            perfil = spritesheet.getSubimage( 129, 99, 114, 175 );
+            perfil = spritesheet.getSubimage( 102, 80, 96, 146);
 
             for (var animacao : animacoesJson.entrySet()) {
                 List<FrameInfo> listaFrames = animacao.getValue();

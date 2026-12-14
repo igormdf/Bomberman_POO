@@ -640,12 +640,26 @@ public class Bomberman extends Jogo {
         if (ignorarEnterAteSoltar && e.getKeyCode() == KeyEvent.VK_ENTER) {
             return;
         }
+
+        if (estado == Estado.VITORIA) {
+            if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                estado = Estado.MENU;
+            }
+        }
+        if (estado == Estado.MENU && menu.estaEmInstrucoes()) {
+            if (e.getKeyCode() == KeyEvent.VK_RIGHT) menu.proximaAba();
+            if (e.getKeyCode() == KeyEvent.VK_LEFT)  menu.abaAnterior();
+            if (e.getKeyCode() == KeyEvent.VK_ESCAPE) menu.fecharInstrucoes();
+        }
         teclasPressionadas.put(e.getKeyCode(), true);
     }
 
     @Override
     public void teclaLiberada(KeyEvent e) {
         teclasPressionadas.put(e.getKeyCode(), false);
+        if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+            ignorarEnterAteSoltar = false;
+        }
     }
 
     private void movimentarJogador() {
@@ -844,30 +858,36 @@ public class Bomberman extends Jogo {
     @Override
     public void mouseMovido(MouseEvent e) {
         super.mouseMovido(e);
-        int alturaMenu = Mapa.ALTURA + Hud.espacoHud;
-        int larguraMenu = Mapa.LARGURA;
-
-        if (estado == Estado.MENU) {
-            int mouseY = e.getY();
-            if (alturaMenu / 2 + 20 < mouseY && mouseY < alturaMenu / 2 + 95) {
-                menu.setOpcaoSelecionada(1);
-            } else if (alturaMenu / 2 + 135  < mouseY && mouseY < alturaMenu / 2 + 210) {
-                menu.setOpcaoSelecionada(2);
-            } else menu.setOpcaoSelecionada(0);
+        if (estado != Estado.MENU) {
+            return;
+        }
+        if (menu.estaEmInstrucoes()) {
+            menu.passarMouseNasInstrucoes(e.getX(), e.getY());
+        } else {
+            menu.setOpcaoSelecionada(menu.opcaoEm(e.getX(), e.getY()));
         }
     }
     @Override
     public void mousePressionado(MouseEvent e) {
         super.mousePressionado(e);
-        if (estado == Estado.MENU) {
-            if (menu.getOpcaoSelecionada() == 1) {
-                estado = Estado.EMJOGO;
-                faseAtual = 1;
-                carregarFase(faseAtual);
-            }
-            if (menu.getOpcaoSelecionada() == 2) {
-                System.exit(0);
-            }
+        if (estado != Estado.MENU) {
+            return;
+        }
+
+        if (menu.estaEmInstrucoes()) {
+            menu.clicarNasInstrucoes(e.getX(), e.getY());
+            return;
+        }
+
+        int opcao = menu.opcaoEm(e.getX(), e.getY());
+        if (opcao == MenuInicial.COMECAR) {
+            estado = Estado.EMJOGO;
+            faseAtual = 1;
+            carregarFase(faseAtual);
+        } else if (opcao == MenuInicial.INSTRUCOES) {
+            menu.abrirInstrucoes();
+        } else if (opcao == MenuInicial.SAIR) {
+            System.exit(0);
         }
     }
 }
