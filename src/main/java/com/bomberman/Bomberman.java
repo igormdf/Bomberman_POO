@@ -123,7 +123,7 @@ public class Bomberman extends Jogo {
         for (ItemTemporizado p : powerUpsAtivos) {
             p.desativarPowerUp(jogadores.get(0));
         }
-        powerUpsAtivos.clear();   // ADICIONADO
+        powerUpsAtivos.clear();  
 
         for (Fase.InimigoFase i : fase.inimigos()) {
             double x = i.coluna() * Bloco.TAMANHO;
@@ -226,7 +226,7 @@ public class Bomberman extends Jogo {
                 boolean n = teclasPressionadas.get(KeyEvent.VK_N);
                 if (n && !teclaNJaTratada) {
                     if (faseAtual == 3) {
-                        encerrarPartida(Estado.VITORIA);   // RANKING: pode pedir o nome antes
+                        encerrarPartida(Estado.VITORIA);   
                     } else faseAtual = faseAtual % TOTAL_FASES + 1;
 
                     carregarFase(faseAtual);
@@ -651,6 +651,9 @@ public class Bomberman extends Jogo {
             if (e.getKeyCode() == KeyEvent.VK_LEFT)  menu.abaAnterior();
             if (e.getKeyCode() == KeyEvent.VK_ESCAPE) menu.fecharInstrucoes();
         }
+        if (estado == Estado.MENU && menu.estaNoRanking() && e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            menu.fecharRanking();
+        }
         teclasPressionadas.put(e.getKeyCode(), true);
     }
 
@@ -864,6 +867,8 @@ public class Bomberman extends Jogo {
         }
         if (menu.estaEmInstrucoes()) {
             menu.passarMouseNasInstrucoes(e.getX(), e.getY());
+        } else if (menu.estaNoRanking()) {
+            menu.passarMouseNoRanking(e.getX(), e.getY());   // destaque do VOLTAR
         } else {
             menu.setOpcaoSelecionada(menu.opcaoEm(e.getX(), e.getY()));
         }
@@ -879,6 +884,10 @@ public class Bomberman extends Jogo {
             menu.clicarNasInstrucoes(e.getX(), e.getY());
             return;
         }
+        if (menu.estaNoRanking()) {
+            menu.clicarNoRanking(e.getX(), e.getY());
+            return;
+        }
 
         int opcao = menu.opcaoEm(e.getX(), e.getY());
         if (opcao == MenuInicial.COMECAR) {
@@ -887,6 +896,8 @@ public class Bomberman extends Jogo {
             carregarFase(faseAtual);
         } else if (opcao == MenuInicial.INSTRUCOES) {
             menu.abrirInstrucoes();
+        } else if (opcao == MenuInicial.RANKING) {
+            menu.abrirRanking(ranking.getTop10());  
         } else if (opcao == MenuInicial.SAIR) {
             System.exit(0);
         }
