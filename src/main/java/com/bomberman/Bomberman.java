@@ -313,7 +313,7 @@ public class Bomberman extends Jogo {
                 pausa.desenharPausa(g);
             }
             case VITORIA -> {
-                vitoria.desenharTelaVitoria(g);
+                vitoria.desenhar(g);
             }
             case NOVO_RECORDE -> {
                 telaRecorde.desenhar(g);
