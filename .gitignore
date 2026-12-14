@@ -17,3 +17,6 @@ target/
 # SO
 .DS_Store
 Thumbs.db
+
+# Ranking local (gerado pelo jogo)
+dados/
