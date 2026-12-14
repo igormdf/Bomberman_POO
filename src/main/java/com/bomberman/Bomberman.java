@@ -11,40 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import com.bomberman.base.Estado;
-import com.bomberman.base.Jogo;
-import com.bomberman.base.ObjetoJogo;
-import com.bomberman.base.Sons;
-import com.bomberman.entidades.Bomba;
-import com.bomberman.entidades.Explosao;
-import com.bomberman.entidades.ExplosaoCruzChefao;
-import com.bomberman.entidades.Inimigo;
-import com.bomberman.entidades.InimigoAleatorio;
-import com.bomberman.entidades.InimigoChefao;
-import com.bomberman.entidades.InimigoPerseguidor;
-import com.bomberman.entidades.Item;
-import com.bomberman.entidades.ItemTemporizado;
-import com.bomberman.entidades.Jogador;
-import com.bomberman.entidades.MaisAlcance;
-import com.bomberman.entidades.MaisBombas;
-import com.bomberman.entidades.MaisVelocidade;
-import com.bomberman.entidades.MaisVida;
-import com.bomberman.entidades.Portal;
-import com.bomberman.entidades.PowerUpTemporizado;
-import com.bomberman.mapa.Bloco;
-import com.bomberman.mapa.BlocoDestrutivel;
-import com.bomberman.mapa.CarregadorDeFase;
-import com.bomberman.mapa.Fase;
-import com.bomberman.mapa.Mapa;
-import com.bomberman.persistencia.Pontuacao;
-import com.bomberman.persistencia.Ranking;
-import com.bomberman.persistencia.RankingRepositorio;
-import com.bomberman.telas.GameOver;
-import com.bomberman.telas.Hud;
-import com.bomberman.telas.MenuInicial;
-import com.bomberman.telas.NovoRecorde;
-import com.bomberman.telas.Pausa;
-import com.bomberman.telas.Vitoria;
+import com.bomberman.base.*;
+import com.bomberman.entidades.*;
+import com.bomberman.mapa.*;
+import com.bomberman.persistencia.*;
+import com.bomberman.telas.*;
 
 public class Bomberman extends Jogo {
 
