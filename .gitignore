@@ -18,5 +18,6 @@ target/
 .DS_Store
 Thumbs.db
 
-# Ranking local (gerado pelo jogo)
-dados/
+# Ranking compartilhado: o ranking.json vai pro GitHub,
+# só o arquivo temporário de gravação fica de fora
+dados/ranking.tmp
