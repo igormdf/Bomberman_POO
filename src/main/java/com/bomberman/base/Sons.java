@@ -22,6 +22,7 @@ public class Sons {
         MUSICAFASE1,
         MUSICAFASE2,
         MUSICABOSS,
+        MUSICAVITORIA,
         MUSICAGAMEOVER,
         SOMBOMBA,
         SOMPOWERUP
@@ -77,6 +78,7 @@ public class Sons {
             case MUSICAGAMEOVER -> "/Audios/musicaGameOver.wav";
             case SOMBOMBA       -> "/Audios/som_explosao.wav";
             case SOMPOWERUP     -> "/Audios/power_up.wav";
+            case MUSICAVITORIA  -> "/Audios/musicaVitoria.wav";
             case SEMMUSICA      -> null;
         };
     }

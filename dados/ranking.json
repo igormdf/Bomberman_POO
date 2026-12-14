@@ -24,6 +24,11 @@
   "fase" : 3,
   "data" : "2026-12-14"
 }, {
+  "nome" : "evandroTeste",
+  "pontos" : 60,
+  "fase" : 3,
+  "data" : "2026-12-14"
+}, {
   "nome" : "IG",
   "pontos" : 40,
   "fase" : 1,
@@ -35,6 +40,21 @@
   "data" : "2026-12-14"
 }, {
   "nome" : "Igor",
+  "pontos" : 10,
+  "fase" : 3,
+  "data" : "2026-12-14"
+}, {
+  "nome" : "EvandroTeste",
+  "pontos" : 10,
+  "fase" : 3,
+  "data" : "2026-12-14"
+}, {
+  "nome" : "EvandroTest3",
+  "pontos" : 10,
+  "fase" : 3,
+  "data" : "2026-12-14"
+}, {
+  "nome" : "TesteTrocent",
   "pontos" : 10,
   "fase" : 3,
   "data" : "2026-12-14"
