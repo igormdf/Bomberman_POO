@@ -628,6 +628,18 @@ public class Bomberman extends Jogo {
 
     @Override
     public void teclaPressionada(KeyEvent e) {
+
+        if (estado == Estado.NOVO_RECORDE) {
+            if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                confirmarRecorde();
+            } else {
+                telaRecorde.digitar(e);
+            }
+            return;
+        }
+        if (ignorarEnterAteSoltar && e.getKeyCode() == KeyEvent.VK_ENTER) {
+            return;
+        }
         teclasPressionadas.put(e.getKeyCode(), true);
     }
 
