@@ -44,7 +44,6 @@ public class Bomberman extends Jogo {
     private Vitoria vitoria;
     private InimigoPerseguidor inimigoPerseguidor;
     private GameOver gameOver;
-    private Transicao transicao;
     private Pausa pausa;
     private List<Item> portais = new ArrayList<>();
 
@@ -232,7 +231,7 @@ public class Bomberman extends Jogo {
                 coletarItem();
 
                 if (escJaPressionado) {
-                    estado = Estado.PAUSA;
+                    estado = Estado.TRANSICAO;
                 }
                 if (hud.tempoEsgotado()) {
                     jogadores.get(0).setVida(0);
@@ -266,9 +265,6 @@ public class Bomberman extends Jogo {
                     estado = Estado.MENU;
                 }
             }
-            case VITORIA -> {
-
-            }
         }
     }
 
@@ -296,7 +292,6 @@ public class Bomberman extends Jogo {
             }
             case TRANSICAO -> {
                 desenharEmJogo(g);
-                transicao.desenharTransicao(g);
             }
         }
     }
@@ -773,7 +768,6 @@ public class Bomberman extends Jogo {
         menu = new MenuInicial();
         vitoria = new Vitoria();
         gameOver = new GameOver();
-        transicao = new Transicao();
         musica = new Sons();
         somExplosao = new Sons();
         somPowerUp = new Sons();
