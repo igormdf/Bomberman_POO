@@ -3,6 +3,7 @@ package com.bomberman;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -35,9 +36,13 @@ import com.bomberman.mapa.BlocoDestrutivel;
 import com.bomberman.mapa.CarregadorDeFase;
 import com.bomberman.mapa.Fase;
 import com.bomberman.mapa.Mapa;
+import com.bomberman.persistencia.Pontuacao;
+import com.bomberman.persistencia.Ranking;
+import com.bomberman.persistencia.RankingRepositorio;
 import com.bomberman.telas.GameOver;
 import com.bomberman.telas.Hud;
 import com.bomberman.telas.MenuInicial;
+import com.bomberman.telas.NovoRecorde;
 import com.bomberman.telas.Pausa;
 import com.bomberman.telas.Transicao;
 import com.bomberman.telas.Vitoria;
@@ -47,8 +52,6 @@ public class Bomberman extends Jogo {
     private Map<Integer, Boolean> teclasPressionadas;
     List<Bomba> bomba = new ArrayList<>();
     List<Explosao> explosoes = new ArrayList<>();
-    // inimigos em jogo; não tem nada aqui por enquanto (quem for cuidar dos inimigos usa essa lista)
-    // mas o fogo já sabe derrotá-los
     List<Inimigo> inimigos = new ArrayList<>();
     List<Item> itens = new ArrayList<>();
     int ticks;
@@ -86,6 +89,15 @@ public class Bomberman extends Jogo {
     private static final int TOTAL_FASES = 3;
 
     private boolean teclaNJaTratada;
+
+    private RankingRepositorio repositorioRanking;
+    private Ranking ranking;
+    private NovoRecorde telaRecorde;
+    // dados da partida que acabou, guardados enquanto o jogador digita o nome
+    private int pontosPendentes;
+    private int fasePendente;
+    private Estado estadoDepoisDoRecorde;
+    private boolean ignorarEnterAteSoltar;
 
     private void carregarFase(int numero) {
         Fase fase = new CarregadorDeFase().carregar(numero);
@@ -216,7 +228,7 @@ public class Bomberman extends Jogo {
                 boolean n = teclasPressionadas.get(KeyEvent.VK_N);
                 if (n && !teclaNJaTratada) {
                     if (faseAtual == 3) {
-                        estado = Estado.VITORIA;
+                        encerrarPartida(Estado.VITORIA);   // RANKING: pode pedir o nome antes
                     } else faseAtual = faseAtual % TOTAL_FASES + 1;
 
                     carregarFase(faseAtual);
@@ -226,16 +238,15 @@ public class Bomberman extends Jogo {
                 movimentarJogador();
                 jogadores.get(0).atualizar();
 
-                atualizarInimigos();   // ADICIONADO (no lugar do loop simples de inimigo.atualizar())
+                atualizarInimigos();  
 
                 if (teclasPressionadas.get(KeyEvent.VK_SPACE)) {
                     tentarColocarBomba();
                 }
-                atualizarPowerUps();   // ADICIONADO
+                atualizarPowerUps();   
                 atualizarExplosoes();
                 atualizarBombas();
                 verificarDanoDasExplosoes();
-                // ADICIONADO: depois do fogo, para um inimigo que morreu neste frame não machucar
                 verificarContatoComInimigos();
                 coletarItem();
 
@@ -277,6 +288,7 @@ public class Bomberman extends Jogo {
             case VITORIA -> {
 
             }
+            case NOVO_RECORDE -> telaRecorde.atualizar();
         }
     }
 
@@ -302,9 +314,8 @@ public class Bomberman extends Jogo {
             case VITORIA -> {
                 vitoria.desenharTelaVitoria(g);
             }
-            case TRANSICAO -> {
-                desenharEmJogo(g);
-                transicao.desenharTransicao(g);
+            case NOVO_RECORDE -> {
+                telaRecorde.desenhar(g);   
             }
         }
     }
@@ -537,7 +548,7 @@ public class Bomberman extends Jogo {
                     if (chefao.getVida() <= 0) {
                         it.remove();
                         jogadores.get(0).ganharPontos(chefao.getPontos());
-                        estado = Estado.VITORIA;
+                        encerrarPartida(Estado.VITORIA); 
                     }
                 }
             } else if (estaNoFogo(inimigo)) {
@@ -590,13 +601,53 @@ public class Bomberman extends Jogo {
         explosoes.add(i, nova);
     }
 
+
+    private void encerrarPartida(Estado destino) {
+        int pontos = jogadores.get(0).getPontos();
+        if (ranking.entraNoTop(pontos)) {
+            pontosPendentes = pontos;
+            fasePendente = faseAtual;
+            estadoDepoisDoRecorde = destino;
+            telaRecorde.iniciar(pontos, ranking.posicaoDe(pontos));
+            estado = Estado.NOVO_RECORDE;
+        } else {
+            estado = destino;
+        }
+    }
+
+
+    private void confirmarRecorde() {
+        Pontuacao nova = new Pontuacao(telaRecorde.getNome(), pontosPendentes, fasePendente, LocalDate.now());
+        if (ranking.adicionar(nova)) {
+            repositorioRanking.salvar(ranking);
+        }
+        estado = estadoDepoisDoRecorde;
+        ignorarEnterAteSoltar = true;
+    }
+
     @Override
     public void teclaPressionada(KeyEvent e) {
+        // RANKING: enquanto digita o nome, as teclas vão para a caixa de texto
+        // e não para o jogo (W, A, S, D, N... não podem mexer em nada)
+        if (estado == Estado.NOVO_RECORDE) {
+            if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                confirmarRecorde();
+            } else {
+                telaRecorde.digitar(e);
+            }
+            return;
+        }
+        if (ignorarEnterAteSoltar && e.getKeyCode() == KeyEvent.VK_ENTER) {
+            return;   // ENTER ainda apertado (repetição) desde a confirmação do nome
+        }
         teclasPressionadas.put(e.getKeyCode(), true);
     }
 
     @Override
     public void teclaLiberada(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+            ignorarEnterAteSoltar = false;
+        }
         teclasPressionadas.put(e.getKeyCode(), false);
     }
 
@@ -766,7 +817,7 @@ public class Bomberman extends Jogo {
         System.out.println("Portal gerado na linha: " + aleatorioSelecionado[0] + " coluna: " + aleatorioSelecionado[1]);
     }
 
-    // ADICIONADO
+
     public boolean temPowerUp(int linha, int coluna) {
         for (Item i : itens) {
             if (i.getLinha() == linha && i.getColuna() == coluna) {
@@ -776,7 +827,6 @@ public class Bomberman extends Jogo {
         return false;
     }
 
-    // ADICIONADO: cria hud, telas e sons (antes ficava dentro de inicializar, depois de carregarFase)
     public void carregarRecursos() {
         hud = new Hud();
         pausa = new Pausa();
@@ -787,6 +837,12 @@ public class Bomberman extends Jogo {
         musica = new Sons();
         somExplosao = new Sons();
         somPowerUp = new Sons();
+
+        telaRecorde = new NovoRecorde();
+        repositorioRanking = RankingRepositorio.padrao();
+        ranking = repositorioRanking.carregar();
+        System.out.println("Ranking: " + repositorioRanking.getArquivo()
+                + " (" + ranking.getTop10().size() + " pontuações)");
     }
 
     @Override
