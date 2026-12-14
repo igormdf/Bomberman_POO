@@ -1,9 +1,18 @@
 package com.bomberman.telas;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.List;
+
+import javax.imageio.ImageIO;
+
+import com.bomberman.persistencia.Pontuacao;
 
 public class MenuInicial {
 
@@ -45,6 +54,10 @@ public class MenuInicial {
     private boolean emInstrucoes = false;
     private int abaAtual = 0;
 
+    private final RankPontos telaRanking = new RankPontos();
+    private boolean emRanking = false;
+    private List<Pontuacao> top10 = List.of();  
+
     public MenuInicial() {
         for (int i = 0; i < botoes.length; i++) {
             botoes[i] = new Rectangle(224, 510 + i * 25, 152, 23);
@@ -72,6 +85,11 @@ public class MenuInicial {
             if (destaque != null) {
                 desenharDestaque(g, destaque);
             }
+            return;
+        }
+
+        if (emRanking) {
+            telaRanking.desenhar(g, top10);
             return;
         }
 
@@ -166,6 +184,32 @@ public class MenuInicial {
         }
         if (voltar[abaAtual].contains(mouseX, mouseY)) {
             fecharInstrucoes();
+        }
+    }
+
+
+    public boolean estaNoRanking() {
+        return emRanking;
+    }
+
+
+    public void abrirRanking(List<Pontuacao> top10) {
+        this.top10 = top10;
+        emRanking = true;
+        telaRanking.limparDestaque();
+    }
+
+    public void fecharRanking() {
+        emRanking = false;
+    }
+
+    public void passarMouseNoRanking(int mouseX, int mouseY) {
+        telaRanking.passarMouse(mouseX, mouseY);
+    }
+
+    public void clicarNoRanking(int mouseX, int mouseY) {
+        if (telaRanking.clicouEmVoltar(mouseX, mouseY)) {
+            fecharRanking();
         }
     }
 }
