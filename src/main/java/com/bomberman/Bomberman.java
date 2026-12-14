@@ -161,7 +161,7 @@ public class Bomberman extends Jogo {
     public void inicializar(int altura, int largura) {
         super.inicializar(altura, largura);
 
-        carregarRecursos();   // ADICIONADO: cria hud, menu, sons etc. ANTES de carregarFase (que usa o hud)
+        carregarRecursos();   
         carregarFase(faseAtual);
 
         estado = Estado.MENU;
@@ -827,6 +827,7 @@ public class Bomberman extends Jogo {
     }
 
     public void carregarRecursos() {
+        Sons.preCarregar();   
         hud = new Hud();
         pausa = new Pausa();
         menu = new MenuInicial();

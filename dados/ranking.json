@@ -1,4 +1,9 @@
 [ {
+  "nome" : "Hugo",
+  "pontos" : 350,
+  "fase" : 3,
+  "data" : "2026-12-14"
+}, {
   "nome" : "Dom",
   "pontos" : 270,
   "fase" : 3,

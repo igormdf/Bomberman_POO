@@ -1,11 +1,20 @@
 package com.bomberman.base;
 
-import javax.sound.sampled.*;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
+import java.util.EnumMap;
+import java.util.Map;
+
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
+import javax.sound.sampled.FloatControl;
+
 
 public class Sons {
     private Clip clip;
+
+    private static final Map<SelecionarSom, Clip> clipsCarregados = new EnumMap<>(SelecionarSom.class);
 
     public enum SelecionarSom {
         SEMMUSICA,
@@ -26,6 +35,16 @@ public class Sons {
         somSelecionado = SelecionarSom.SEMMUSICA;
     }
 
+
+    public static void preCarregar() {
+        Sons carregador = new Sons();
+        for (SelecionarSom som : SelecionarSom.values()) {
+            if (som != SelecionarSom.SEMMUSICA) {
+                clipsCarregados.computeIfAbsent(som, carregador::abrirClip);
+            }
+        }
+    }
+
     public void tocarTrilha() {
         if (clip == null) return;
         clip.stop();
@@ -40,135 +59,41 @@ public class Sons {
         clip.start();
     }
 
+
     public void carregarSons() {
-        switch (somSelecionado) {
-            case MUSICAMENU -> {
-                if (clip != null) {
-                    clip.close();
-                }
-                try {
-                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musica_game.wav");
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));                    clip = AudioSystem.getClip();
-                    clip.open(audio);
+        if (somSelecionado == SelecionarSom.SEMMUSICA) {
+            clip = null;
+            return;
+        }
+        clip = clipsCarregados.computeIfAbsent(somSelecionado, this::abrirClip);
+    }
 
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+    private String caminhoDo(SelecionarSom som) {
+        return switch (som) {
+            case MUSICAMENU     -> "/Audios/musica_game.wav";
+            case MUSICAFASE1    -> "/Audios/musica_fase1.wav";
+            case MUSICAFASE2    -> "/Audios/musicaFase2.wav";
+            case MUSICABOSS     -> "/Audios/musicaBoss.wav";
+            case MUSICAGAMEOVER -> "/Audios/musicaGameOver.wav";
+            case SOMBOMBA       -> "/Audios/som_explosao.wav";
+            case SOMPOWERUP     -> "/Audios/power_up.wav";
+            case SEMMUSICA      -> null;
+        };
+    }
 
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            case MUSICAFASE1 -> {
-                if (clip != null) {
-                    clip.close();
-                }
-                try {
-                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musica_fase1.wav");
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
-                    clip = AudioSystem.getClip();
-                    clip.open(audio);
+    private Clip abrirClip(SelecionarSom som) {
+        try {
+            InputStream localAudio = getClass().getResourceAsStream(caminhoDo(som));
+            AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
+            Clip novo = AudioSystem.getClip();
+            novo.open(audio);
 
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-
-                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            case MUSICAFASE2 -> {
-                if (clip != null) {
-                    clip.close();
-                }
-                try {
-                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaFase2.wav");
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
-                    clip = AudioSystem.getClip();
-                    clip.open(audio);
-
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-
-                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            case MUSICABOSS -> {
-                if (clip != null) {
-                    clip.close();
-            }
-                try {
-                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaBoss.wav");
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
-                    clip = AudioSystem.getClip();
-                    clip.open(audio);
-
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-
-                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            case MUSICAGAMEOVER -> {
-                if (clip != null) {
-                    clip.close();
-                }
-                try {
-                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaGameOver.wav");
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
-                    clip = AudioSystem.getClip();
-                    clip.open(audio);
-
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-
-                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            case SEMMUSICA -> clip = null;
-
-            case SOMBOMBA -> {
-                if (clip != null) {
-                    clip.close();
-                }
-                try {
-                    InputStream localAudio = getClass().getResourceAsStream("/Audios/som_explosao.wav");
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
-                    clip = AudioSystem.getClip();
-                    clip.open(audio);
-
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-
-                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            case SOMPOWERUP -> {
-                if (clip != null) {
-                    clip.close();
-                }
-                try {
-                    InputStream localAudio = getClass().getResourceAsStream("/Audios/power_up.wav");
-                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
-                    clip = AudioSystem.getClip();
-                    clip.open(audio);
-
-                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-
-                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-
+            FloatControl gain = (FloatControl) novo.getControl(FloatControl.Type.MASTER_GAIN);
+            gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+            return novo;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null; 
         }
     }
 
