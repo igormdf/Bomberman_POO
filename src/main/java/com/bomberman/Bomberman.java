@@ -231,7 +231,7 @@ public class Bomberman extends Jogo {
                 coletarItem();
 
                 if (escJaPressionado) {
-                    estado = Estado.TRANSICAO;
+                    estado = Estado.PAUSA;
                 }
                 if (hud.tempoEsgotado()) {
                     jogadores.get(0).setVida(0);
@@ -289,9 +289,6 @@ public class Bomberman extends Jogo {
             }
             case VITORIA -> {
                 vitoria.desenharTelaVitoria(g);
-            }
-            case TRANSICAO -> {
-                desenharEmJogo(g);
             }
         }
     }
