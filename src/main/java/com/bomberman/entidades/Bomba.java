@@ -46,6 +46,9 @@ public class Bomba extends ObjetoJogo {
 
     public boolean explodiu()  { return ticks >= ticksPavio; }
 
+    public boolean ocupa(int linha, int coluna) {
+        return !explodiu() && this.linha == linha && this.coluna == coluna;
+    }
 
     public int framesDesdeQueExplodiu() { return Math.max(0, ticks - ticksPavio); }
 

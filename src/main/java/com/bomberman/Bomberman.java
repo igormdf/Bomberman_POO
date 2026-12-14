@@ -138,7 +138,7 @@ public class Bomberman extends Jogo {
             double yChefao = centroY - alturaChefao / 2.0;
 
             Inimigo novo = switch (i.tipo()) {
-                case "perseguidor" -> new InimigoPerseguidor(x, y, 5, 5, 40, 40);
+                case "perseguidor" -> new InimigoPerseguidor(x, y, 5, 5, 40, 40,bomba);
                 case "aleatorio" -> new InimigoAleatorio(x, y, 5, 5, 40, 40);
                 case "chefao" ->
                         new InimigoChefao(xChefao, yChefao, 0, 0, larguraChefao, alturaChefao); // ajuste o tamanho
@@ -312,7 +312,7 @@ public class Bomberman extends Jogo {
                 pausa.desenharPausa(g);
             }
             case VITORIA -> {
-                vitoria.desenharTelaVitoria(g);
+                vitoria.desenhar(g);
             }
             case NOVO_RECORDE -> {
                 telaRecorde.desenhar(g);   
