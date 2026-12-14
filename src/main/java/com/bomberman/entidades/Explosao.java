@@ -27,6 +27,10 @@ public class Explosao extends ObjetoJogo {
     private final int ordem;
     private final List<Point> celulasAtingidas;
     private int framesRestantes;
+    public static final int framesComDano = 6;
+
+    public static final int PONTOS_POR_BLOCO = 10;
+    private int blocosDestruidos;
 
     public Explosao(Bomba bomba, Mapa mapa, List<Bomba> bombas) {
         super(bomba.getColuna() * Bloco.TAMANHO, bomba.getLinha() * Bloco.TAMANHO,
@@ -40,8 +44,7 @@ public class Explosao extends ObjetoJogo {
                 calcularCelulas(linha, coluna, bomba.getAlcance(), mapa, bombas));
     }
 
-
-    private static List<Point> calcularCelulas(int linha, int coluna, int alcance,
+    private List<Point> calcularCelulas(int linha, int coluna, int alcance,
                                                Mapa mapa, List<Bomba> bombas) {
         List<Point> atingidas = new ArrayList<>();
         atingidas.add(new Point(coluna, linha));
@@ -59,6 +62,7 @@ public class Explosao extends ObjetoJogo {
                 atingidas.add(new Point(c, l));
                 if (bloco != null) {
                     mapa.removerBloco(l, c);
+                    blocosDestruidos++; 
                     break;
                 }
                 detonarBombasEm(l, c, bombas);        
@@ -111,6 +115,7 @@ public class Explosao extends ObjetoJogo {
     public int getOrdem() { return ordem; }
     public int getFramesRestantes() { return framesRestantes; }
     public List<Point> getCelulasAtingidas() { return celulasAtingidas; }
+    public int getBlocosDestruidos() { return blocosDestruidos; }
 
     /** Diz se o fogo desta explosão está na célula (linha, coluna). */
     public boolean atinge(int linha, int coluna) {
@@ -125,8 +130,15 @@ public class Explosao extends ObjetoJogo {
      * (que decide onde a bomba cai): se mudar lá, tem que mudar aqui também.
      */
     public boolean atinge(ObjetoJogo alvo) {
+        if (!causaDano()) return false;
+
         int colunaAlvo = (int) (alvo.getX() + alvo.getLargura() / 2.0) / Bloco.TAMANHO;
         int linhaAlvo = (int) ((alvo.getY() - Hud.espacoHud) + alvo.getAltura() / 2.0) / Bloco.TAMANHO;
         return atinge(linhaAlvo, colunaAlvo);
     }
+
+    public boolean causaDano() {
+    int decorrido = duracaoFrames - framesRestantes;
+    return decorrido < framesComDano;
+}
 }

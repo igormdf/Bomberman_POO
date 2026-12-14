@@ -1,7 +1,11 @@
 package com.bomberman.telas;
 
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -67,17 +71,37 @@ public class Hud {
         g.setStroke(new BasicStroke(2));
     }
 
+    private List<ItemTemporizado> verificacaoPowerUptela(List<ItemTemporizado> powerUps) {
+        List<ItemTemporizado> naTela = new ArrayList<>();
+        for (ItemTemporizado ativo : powerUps) {
+            boolean existeClassPowerUp = false;
+            for (int i = 0; i < naTela.size(); i++) {
+                ItemTemporizado jaNaTela = naTela.get(i);
+                if (ativo.getClass() == jaNaTela.getClass()) {
+                    existeClassPowerUp = true;
+                    break;
+                }
+            }
+            if (!existeClassPowerUp) {
+                naTela.add(ativo);
+            }
+        }
+        return naTela;
+    }
+
     public void exibirPowerups(List<ItemTemporizado> powerUps, Graphics2D g) {
+        
         int espaçamento = 50;
         int tamanhoIcone = 32;
         int x = 300;   // onde começa a área de power-ups no HUD
-        int y = 8;     // o tempo restante fica embaixo do ícone (HUD tem 64 px)
+        int y = 8; // o tempo restante fica embaixo do ícone (HUD tem 64 px)
+                
 
         Font fonteAnterior = g.getFont();
         Color corAnterior = g.getColor();
         g.setFont(new Font("Arial", Font.BOLD, 12));
 
-        Iterator<ItemTemporizado> it = powerUps.iterator();
+        Iterator<ItemTemporizado> it = verificacaoPowerUptela(powerUps).iterator();
         while (it.hasNext()) {
             ItemTemporizado item = it.next();
             if (x + tamanhoIcone > Mapa.LARGURA - 10) break; // não sai do HUD
@@ -98,6 +122,7 @@ public class Hud {
 
             x += espaçamento;
         }
+    
 
         g.setFont(fonteAnterior);
         g.setColor(corAnterior);
