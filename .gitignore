@@ -1,23 +1,22 @@
-# Maven
+
 target/
 
-# IntelliJ
+
 .idea/
 *.iml
 
-# Java
+
 *.class
 
-# VS Code / Eclipse
+
 .vscode/
 .classpath
 .project
 .settings/
 
-# SO
+
 .DS_Store
 Thumbs.db
 
-# Ranking compartilhado: o ranking.json vai pro GitHub,
-# só o arquivo temporário de gravação fica de fora
+
 dados/ranking.tmp
