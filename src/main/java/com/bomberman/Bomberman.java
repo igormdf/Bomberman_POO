@@ -241,6 +241,12 @@ public class Bomberman extends Jogo {
                     jogadores.remove(jogadores.get(0));
                 }
             }
+            case VITORIA -> {
+                if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAVITORIA) {
+                    musica.setSom(Sons.SelecionarSom.MUSICAVITORIA);
+                    musica.tocarTrilha();
+                }
+            }
 
             case MENU -> {
                 if (musica.tocandoOque() != Sons.SelecionarSom.MUSICAMENU) {

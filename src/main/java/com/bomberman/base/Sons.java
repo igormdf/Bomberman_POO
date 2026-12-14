@@ -13,6 +13,7 @@ public class Sons {
         MUSICAFASE1,
         MUSICAFASE2,
         MUSICABOSS,
+        MUSICAVITORIA,
         MUSICAGAMEOVER,
         SOMBOMBA,
         SOMPOWERUP
@@ -100,6 +101,24 @@ public class Sons {
             }
                 try {
                     InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaBoss.wav");
+                    AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
+                    clip = AudioSystem.getClip();
+                    clip.open(audio);
+
+                    FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+                    gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            case MUSICAVITORIA -> {
+                if (clip != null) {
+                    clip.close();
+                }
+                try {
+                    InputStream localAudio = getClass().getResourceAsStream("/Audios/musicaVitoria.wav");
                     AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(localAudio));
                     clip = AudioSystem.getClip();
                     clip.open(audio);
